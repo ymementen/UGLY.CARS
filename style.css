@@ -1,0 +1,116 @@
+@import url("https://fonts.googleapis.com/css2?family=Anton&display=swap");
+
+:root {
+  --bg: #000;
+  --green: #00ff1a;
+  --pink: #ff2bd6;
+  --pad: 4vmin;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg);
+  color: var(--green);
+  font-family: "Anton", "Arial Narrow", "Helvetica Neue Condensed", Impact, sans-serif;
+  text-transform: uppercase;
+}
+
+a { color: inherit; text-decoration: none; }
+a:hover, a:focus-visible { background: var(--green); color: var(--bg); outline: none; }
+
+.pink { color: var(--pink); }
+
+/* ---------- Edition 01: text only, exactly one screen ---------- */
+
+body.poster {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;            /* never scrolls */
+}
+
+.poster main {
+  height: 100%;
+  padding: var(--pad);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.poster .row {
+  display: block;
+  width: max-content;          /* so the script can measure the real text width */
+  white-space: nowrap;
+  line-height: 0.95;
+  font-size: 10vw;             /* fallback before the script runs */
+}
+
+.poster main:not(.ready) .seg { display: block; }
+
+/* ---------- Overview page ---------- */
+
+body.overview { padding: var(--pad); }
+
+.overview h1 {
+  font-size: 22vw;
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+}
+
+.overview .tag {
+  font-size: 5vw;
+  margin: 3vmin 0 6vmin;
+}
+
+.overview ol { list-style: none; }
+
+.overview li {
+  font-size: clamp(2rem, 9vw, 7rem);
+  line-height: 1;
+  border-top: 0.4vmin solid var(--green);
+  padding: 1.2vmin 0;
+}
+
+.overview li span.n { color: var(--pink); margin-right: 0.4em; }
+.overview li.locked { opacity: 0.35; }
+
+.overview footer {
+  margin-top: 6vmin;
+  font-size: clamp(1rem, 3vw, 2rem);
+}
+
+/* ---------- Edition 01: the headlights ---------- */
+
+body.poster { touch-action: none; }
+
+/* the dark road: dims everything except two holes (the headlights) */
+.dark {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  opacity: 0.68;
+  pointer-events: none;
+  --ax: 35vw; --ay: 50vh; --bx: 65vw; --by: 50vh;
+  --ra: 30vmin; --rb: 21vmin;      /* the right headlight is weaker. it is an ugly car. */
+  -webkit-mask-image:
+    radial-gradient(circle at var(--ax) var(--ay), transparent 0, transparent calc(var(--ra) * 0.35), #000 var(--ra)),
+    radial-gradient(circle at var(--bx) var(--by), transparent 0, transparent calc(var(--rb) * 0.35), #000 var(--rb));
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(circle at var(--ax) var(--ay), transparent 0, transparent calc(var(--ra) * 0.35), #000 var(--ra)),
+    radial-gradient(circle at var(--bx) var(--by), transparent 0, transparent calc(var(--rb) * 0.35), #000 var(--rb));
+  mask-composite: intersect;
+}
+
+/* the warm glow of the lamps themselves */
+.glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  --ax: 35vw; --ay: 50vh; --bx: 65vw; --by: 50vh;
+  background:
+    radial-gradient(circle calc(var(--rb) * 0.6) at var(--bx) var(--by), rgba(255, 250, 190, 0.28), transparent),
+    radial-gradient(circle calc(var(--ra) * 0.6) at var(--ax) var(--ay), rgba(255, 250, 190, 0.32), transparent);
+  --ra: 30vmin; --rb: 21vmin;
+}
