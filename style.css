@@ -88,7 +88,7 @@ body.poster { touch-action: none; }
   position: fixed;
   inset: 0;
   background: #000;
-  opacity: 0.68;
+  opacity: 0.92;
   pointer-events: none;
   --ax: 35vw; --ay: 50vh; --bx: 65vw; --by: 50vh;
   --ra: 30vmin; --rb: 21vmin;      /* the right headlight is weaker. it is an ugly car. */
@@ -110,7 +110,7 @@ body.poster { touch-action: none; }
   mix-blend-mode: screen;
   --ax: 35vw; --ay: 50vh; --bx: 65vw; --by: 50vh;
   background:
-    radial-gradient(circle calc(var(--rb) * 0.6) at var(--bx) var(--by), rgba(255, 250, 190, 0.28), transparent),
+    radial-gradient(circle calc(var(--rb) * 0.6) at var(--bx) var(--by), rgba(255, 250, 190, 0.3), transparent),
     radial-gradient(circle calc(var(--ra) * 0.6) at var(--ax) var(--ay), rgba(255, 250, 190, 0.32), transparent);
   --ra: 30vmin; --rb: 21vmin;
 }
