@@ -1,11 +1,15 @@
 // Edition 01: text only, exactly one screen.
-// The script tries every way of grouping the lines into rows, stretches each
-// row to the full screen width, and keeps the grouping that fills the screen best.
-// Portrait phone = many short rows. Wide beamer = few long rows. No scrolling, ever.
+// - the [data-solo] line (the car) always gets its own row, so it is always the biggest
+// - the [data-fixed] line (the link) stays small at the bottom
+// - all other lines are grouped into rows in whatever way fills this screen best
+// Every row is stretched to the full screen width. No scrolling, ever.
 (function () {
   var main = document.getElementById("poster");
-  var segs = Array.prototype.slice.call(main.querySelectorAll(".seg"));
-  var n = segs.length;
+  var title = main.querySelector("[data-solo]");
+  var foot = main.querySelector("[data-fixed]");
+  var flow = Array.prototype.slice.call(main.querySelectorAll(".seg"))
+    .filter(function (el) { return el !== title && el !== foot; });
+  var n = flow.length;
 
   // every way to cut n segments into consecutive groups -> arrays of group sizes
   function partitions(count) {
@@ -22,20 +26,28 @@
   }
   var all = partitions(n);
 
+  function row(children) {
+    var r = document.createElement("div");
+    r.className = "row";
+    children.forEach(function (c, i) {
+      if (i > 0) r.appendChild(document.createTextNode(" "));
+      r.appendChild(c);
+    });
+    main.appendChild(r);
+    return r;
+  }
+
+  // returns the rows that get stretched to full width (title first, then the flow)
   function build(sizes) {
     main.innerHTML = "";
-    var rows = [], idx = 0;
+    var rows = [row([title])], idx = 0;
     sizes.forEach(function (size) {
-      var row = document.createElement("div");
-      row.className = "row";
-      for (var j = 0; j < size; j++) {
-        if (j > 0) row.appendChild(document.createTextNode(" "));
-        row.appendChild(segs[idx++]);
-      }
-      main.appendChild(row);
-      rows.push(row);
+      rows.push(row(flow.slice(idx, idx + size)));
+      idx += size;
     });
-    return rows;
+    var f = row([foot]);
+    f.classList.add("foot");
+    return { rows: rows, foot: f };
   }
 
   function fit() {
@@ -43,24 +55,30 @@
     var availW = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     var availH = main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
 
+    var footSize = Math.max(16, Math.min(innerWidth, innerHeight) * 0.035);
     var best = null;
     all.forEach(function (sizes) {
-      var rows = build(sizes);
+      var b = build(sizes);
+      b.foot.style.fontSize = footSize + "px";
+      var footH = b.foot.getBoundingClientRect().height;
       var total = 0, scaled = [];
-      rows.forEach(function (row) {
-        row.style.fontSize = "100px";
-        var r = row.getBoundingClientRect();
-        var s = 100 * availW / r.width;          // font size that makes the row full width
+      b.rows.forEach(function (r, i) {
+        r.style.fontSize = "100px";
+        var rect = r.getBoundingClientRect();
+        var s = 100 * availW / rect.width;       // font size that makes the row full width
+        if (i > 0) s = Math.min(s, scaled[0] * 0.8);   // nothing may outshout the car
         scaled.push(s);
-        total += r.height * s / 100;
+        total += rect.height * s / 100;
       });
-      var score = Math.min(total / availH, availH / total); // 1 = perfect fill
-      if (!best || score > best.score) best = { sizes: sizes, score: score, scaled: scaled, total: total };
+      var room = availH - footH;
+      var score = Math.min(total / room, room / total); // 1 = perfect fill
+      if (!best || score > best.score) best = { sizes: sizes, score: score, scaled: scaled, total: total, room: room };
     });
 
-    var rows = build(best.sizes);
-    var k = best.total > availH ? availH / best.total : 1;
-    rows.forEach(function (row, i) { row.style.fontSize = best.scaled[i] * k + "px"; });
+    var b = build(best.sizes);
+    var k = best.total > best.room ? best.room / best.total : 1;
+    b.rows.forEach(function (r, i) { r.style.fontSize = best.scaled[i] * k + "px"; });
+    b.foot.style.fontSize = footSize + "px";
     main.classList.add("ready");
   }
 

@@ -46,6 +46,7 @@ body.poster {
 }
 
 .poster main:not(.ready) .seg { display: block; }
+.poster .row.foot { position: relative; z-index: 10; }   /* the link stays lit above the darkness */
 
 /* ---------- Overview page ---------- */
 
