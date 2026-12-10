@@ -4,7 +4,7 @@
 //   - 2 photos = the plate text is cut into 2 words
 //   - a PORTRAIT photo stacks its letters, a LANDSCAPE photo lays them in a row
 //   - each word is stretched until its box has the exact ratio of its photo
-//   - the COLOUR of the photos gives the page and the outline colour
+//   - the outlines use the colours of the site: neon green, and pink at full throttle
 // MOVEMENT:
 //   - the photos drive past behind the letters (every letter is a window)
 //   - the pointer is the throttle: move up to rev. Letters shake, light up, and fire in V12 order
@@ -12,7 +12,7 @@
 (function () {
   var PHOTOS = ["../../assets/cars/merc-1.jpg", "../../assets/cars/merc-2.jpg"];
   var PLATE = "FACK OFF";
-  var REDLINE = "#ffe600";   // the Brabus stripes
+  var REDLINE;   // at full throttle the green outline turns pink
   var NS = "http://www.w3.org/2000/svg";
   var FONT = "Anton, 'Arial Narrow', Impact, sans-serif";
 
@@ -21,50 +21,9 @@
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var cv = document.createElement("canvas").getContext("2d");
 
-  // ---------- colour from the photos ----------
-  function rgbToHsl(r, g, b) {
-    r /= 255; g /= 255; b /= 255;
-    var max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, h = 0, s = 0;
-    if (max !== min) {
-      var d = max - min;
-      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-      if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
-      else if (max === g) h = (b - r) / d + 2;
-      else h = (r - g) / d + 4;
-      h *= 60;
-    }
-    return [h, s, l];
-  }
-  function css(h, s, l) {
-    var c = document.createElement("canvas").getContext("2d");
-    c.fillStyle = "hsl(" + h + "," + s * 100 + "%," + l * 100 + "%)";
-    return c.fillStyle;
-  }
-  function palette(imgs) {
-    var sum = [0, 0, 0], count = 0, bins = new Array(36).fill(0), ok = true;
-    imgs.forEach(function (img) {
-      var c = document.createElement("canvas");
-      c.width = c.height = 24;
-      var ctx = c.getContext("2d");
-      ctx.drawImage(img, 0, 0, 24, 24);
-      var d;
-      try { d = ctx.getImageData(0, 0, 24, 24).data; } catch (e) { ok = false; return; }
-      for (var i = 0; i < d.length; i += 4) {
-        sum[0] += d[i]; sum[1] += d[i + 1]; sum[2] += d[i + 2]; count++;
-        var hsl = rgbToHsl(d[i], d[i + 1], d[i + 2]);
-        if (hsl[1] > 0.4 && hsl[2] > 0.25 && hsl[2] < 0.8) bins[Math.floor(hsl[0] / 10) % 36] += hsl[1];
-      }
-    });
-    var hue = 345, bg = "#1f1416";
-    if (ok && count) {
-      var best = 0;
-      for (var k = 1; k < 36; k++) if (bins[k] > bins[best]) best = k;
-      hue = best * 10 + 5;
-      var a = rgbToHsl(sum[0] / count, sum[1] / count, sum[2] / count);
-      bg = css(a[0], Math.min(0.55, Math.max(0.2, a[1])), 0.1);
-    }
-    return { bg: bg, accent: css(hue, 0.95, 0.58) };
-  }
+  // ---------- colours: the same as the rest of the site ----------
+  var GREEN = "#00ff1a", PINK = "#ff2bd6";
+  REDLINE = PINK;   // at full throttle the green outline turns pink
   function mix(a, b, t) {   // hex a -> hex b
     function p(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
     var x = p(a), y = p(b);
@@ -226,14 +185,7 @@
 
   Promise.all(PHOTOS.map(load)).then(function (loaded) {
     imgs = loaded;
-    var p = palette(imgs);
-    // the page + links take the photo colours; keep a hex copy for mixing
-    var c = document.createElement("canvas").getContext("2d");
-    c.fillStyle = p.accent;
-    p.accentHex = c.fillStyle;
-    pal = p;
-    document.documentElement.style.setProperty("--page-bg", p.bg);
-    document.documentElement.style.setProperty("--accent", p.accent);
+    pal = { accentHex: GREEN };
 
     build();
     requestAnimationFrame(loop);

@@ -119,7 +119,7 @@ body.poster { touch-action: none; }
 /* ---------- Edition 02: the plate of the Brabus ---------- */
 
 body.fackpage {
-  background: var(--page-bg, #1f1416);
+  background: #000;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
@@ -135,12 +135,8 @@ body.fackpage {
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: 0.3vmin;
   padding: 0.8vmin var(--pad) 1.2vmin;
-  color: #cfcfcf;
-  font-size: clamp(10px, 1.4vmin, 13px);
+  font-size: clamp(11px, 1.6vmin, 15px);
   letter-spacing: 0.05em;
   line-height: 1.25;
 }
-.fackpage #readout a { color: var(--accent, var(--green)); }
-.fackpage a:hover, .fackpage a:focus-visible { background: var(--accent, var(--green)); color: #000; }
