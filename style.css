@@ -46,7 +46,7 @@ body.poster {
 }
 
 .poster main:not(.ready) .seg { display: block; }
-.poster .row.foot { position: relative; z-index: 10; }   /* the link stays lit above the darkness */
+.poster .row.foot { position: relative; z-index: 10; width: auto; white-space: normal; line-height: 1.2; letter-spacing: 0.04em; }   /* the link stays lit above the darkness */
 
 /* ---------- Overview page ---------- */
 
@@ -89,10 +89,10 @@ body.poster { touch-action: none; }
   position: fixed;
   inset: 0;
   background: #000;
-  opacity: 0.92;
+  opacity: 1;                      /* pitch black outside the lamps */
   pointer-events: none;
   --ax: 35vw; --ay: 50vh; --bx: 65vw; --by: 50vh;
-  --ra: 30vmin; --rb: 21vmin;      /* the right headlight is weaker. it is an ugly car. */
+  --ra: 42vmin; --rb: 31vmin;      /* the right headlight is weaker. it is an ugly car. */
   -webkit-mask-image:
     radial-gradient(circle at var(--ax) var(--ay), transparent 0, transparent calc(var(--ra) * 0.35), #000 var(--ra)),
     radial-gradient(circle at var(--bx) var(--by), transparent 0, transparent calc(var(--rb) * 0.35), #000 var(--rb));
@@ -113,5 +113,5 @@ body.poster { touch-action: none; }
   background:
     radial-gradient(circle calc(var(--rb) * 0.6) at var(--bx) var(--by), rgba(255, 250, 190, 0.3), transparent),
     radial-gradient(circle calc(var(--ra) * 0.6) at var(--ax) var(--ay), rgba(255, 250, 190, 0.32), transparent);
-  --ra: 30vmin; --rb: 21vmin;
+  --ra: 42vmin; --rb: 31vmin;
 }

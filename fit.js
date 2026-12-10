@@ -55,7 +55,7 @@
     var availW = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     var availH = main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
 
-    var footSize = Math.max(16, Math.min(innerWidth, innerHeight) * 0.035);
+    var footSize = Math.min(15, Math.max(11, Math.min(innerWidth, innerHeight) * 0.014)); // tiny
     var best = null;
     all.forEach(function (sizes) {
       var b = build(sizes);

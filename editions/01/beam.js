@@ -40,11 +40,11 @@
     if (!reduce && now > flickerUntil && Math.random() < 0.004) flickerUntil = now + 250 + Math.random() * 500;
     var flick = now < flickerUntil ? (Math.random() < 0.5 ? 0.12 : 0.9) : 1;
 
-    var gap = vmin * (0.16 + 0.04 * boost);         // lamps drift apart at speed
+    var gap = vmin * (0.20 + 0.05 * boost);         // lamps drift apart at speed
     set("--ax", cx - gap + "px"); set("--ay", cy + "px");
     set("--bx", cx + gap + "px"); set("--by", cy + "px");
-    set("--ra", vmin * (0.30 + 0.14 * boost) + "px");
-    set("--rb", vmin * (0.21 + 0.10 * boost) * flick + "px");
+    set("--ra", vmin * (0.42 + 0.16 * boost) + "px");
+    set("--rb", vmin * (0.31 + 0.12 * boost) * flick + "px");
 
     if (!reduce) requestAnimationFrame(frame);
   }
