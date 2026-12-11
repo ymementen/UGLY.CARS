@@ -34,7 +34,7 @@ body.berpage {
   letter-spacing: .06em;
 }
 #go:hover, #go:focus-visible { background: var(--green); outline: none; }
-.berpage .all { font-size: clamp(12px, 1.9vmin, 18px); opacity: .8; }
+.berpage .all { position: absolute; top: 12px; left: var(--pad); z-index: 2; font-size: clamp(14px, 2.2vmin, 22px); letter-spacing: .06em; }
 @media (max-width: 760px) {
   body.berpage { justify-content: center; }
   #rear { display: none; }
