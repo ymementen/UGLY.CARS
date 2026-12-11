@@ -6,25 +6,95 @@
   <meta name="theme-color" content="#000000">
   <title>Ugly Cars 03 - Tesla Model 3</title>
   <link rel="stylesheet" href="../../style.css">
-  <link rel="stylesheet" href="fries.css">
+  <link rel="stylesheet" href="tesla.css">
 </head>
-<body class="friespage">
-  <canvas id="under" aria-hidden="true"></canvas>
-  <canvas id="over" role="img" aria-label="A Tesla Model 3 wrapped in french fries. Move the mouse over it to eat the fries."></canvas>
-  <canvas id="pour" role="img" aria-label="A paper cone of fries. Tilt your phone or drag sideways to pour them out."></canvas>
+<body class="teslapage">
 
-  <h1 class="tag">03 // Tesla Model 3 <span class="pink">(fries optional)</span></h1>
-  <p class="hint" id="hint"></p>
+<!-- ================= LAPTOP: the touchscreen inside the car ================= -->
+<main class="screen" aria-label="Tesla touchscreen">
+  <header class="bar top">
+    <div class="driver"><img src="../../assets/approved.jpg" alt=""><span>Elon<b>Musk approved</b></span></div>
+    <div class="mid"><span id="clock">12:00</span><span class="dim">2&deg;C &nbsp; Light drizzle &nbsp; Frietkot ahead</span></div>
+    <div class="right"><span>LTE</span><span class="pinktxt">Sentry on</span><a href="../../index.html">All cars</a></div>
+  </header>
 
-  <div class="stamp" aria-label="Elon Musk approved">
-    <img src="../../assets/approved.jpg" alt="">
-    <span>Elon Musk<br>approved</span>
-  </div>
+  <section class="left">
+    <div class="speedo"><b id="speed">0</b><small>km/h</small></div>
+    <div class="gears" id="gears"><button data-g="P" class="on">P</button><button data-g="R">R</button><button data-g="N">N</button><button data-g="D">D</button></div>
+    <div class="carview">
+      <svg viewBox="0 0 120 262" aria-label="Top view of the car, wrapped in fries">
+        <defs>
+          <pattern id="fr" patternUnits="userSpaceOnUse" width="160" height="160" patternTransform="scale(.55)">
+            <image href="../../assets/cars/tesla.jpg" x="-600" y="-570" width="900" height="1600"/>
+          </pattern>
+        </defs>
+        <g fill="#000" stroke="#2a2a2a"><rect x="3" y="40" width="11" height="36" rx="3"/><rect x="106" y="40" width="11" height="36" rx="3"/><rect x="3" y="176" width="11" height="36" rx="3"/><rect x="106" y="176" width="11" height="36" rx="3"/></g>
+        <path id="body" d="M60 6C94 6 105 22 107 52L109 205C109 238 91 256 60 256C29 256 11 238 11 205L13 52C15 22 26 6 60 6Z" fill="url(#fr)" stroke="#00ff1a" stroke-width="1.2"/>
+        <path d="M23 70C40 62 80 62 97 70L93 96L27 96Z" fill="#050505" opacity=".9"/>
+        <rect x="26" y="96" width="68" height="84" rx="10" fill="#070707" opacity=".88"/>
+        <path d="M27 180L93 180L96 198C80 204 40 204 24 198Z" fill="#050505" opacity=".9"/>
+        <rect id="frunk" x="22" y="14" width="76" height="46" rx="14" fill="none" stroke="#ff2bd6" stroke-width="2" stroke-dasharray="4 3" opacity="0"/>
+        <ellipse cx="10" cy="80" rx="6" ry="3.5" fill="#111" stroke="#2a2a2a"/><ellipse cx="110" cy="80" rx="6" ry="3.5" fill="#111" stroke="#2a2a2a"/>
+        <path d="M24 14L44 10M96 14L76 10" stroke="#ff2bd6" stroke-width="3" stroke-linecap="round"/>
+        <path d="M24 250C40 255 80 255 96 250" stroke="#ff2bd6" stroke-width="3" stroke-linecap="round" fill="none"/>
+      </svg>
+    </div>
+    <div class="batt"><div class="meter"><i style="width:100%"></i></div><div class="row"><span>487 km</span><span class="dim">fry level 100%</span></div></div>
+    <div class="quick"><button id="ap">Autopilot</button><button id="frunkL">Frunk</button><button id="hornL">Horn</button></div>
+  </section>
 
-  <button class="pbtn" id="tiltbtn" type="button" hidden>Enable tilt</button>
-  <button class="pbtn" id="again" type="button" hidden>Fry again</button>
-  <nav class="back"><a href="../../index.html">All cars</a></nav>
+  <section class="map" id="map">
+    <div class="road" aria-hidden="true"></div>
+    <svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 100V0" /></svg>
+    <div class="nav"><i></i></div>
+    <div class="dest"><small>Navigating to</small><b>Frietkot De Gouden Frieten</b><span id="eta">0.3 km &middot; 1 min</span></div>
+    <figure class="cam"><img src="../../assets/cars/tesla.jpg" alt="Camera view of the Tesla Model 3 wrapped in french fries"><figcaption><i></i>Camera &middot; front</figcaption></figure>
+  </section>
 
-  <script src="fries.js"></script>
+  <footer class="bar bottom">
+    <div class="climate"><button data-t="-1">&lsaquo;</button><b id="temp">21.0&deg;</b><button data-t="1">&rsaquo;</button></div>
+    <div class="dock">
+      <button data-app="Camera">Camera</button><button data-app="Music">Music</button><button data-app="Climate">Climate</button><button id="toy">Toybox</button><button data-app="Manual">Manual</button>
+    </div>
+    <div class="vol"><button data-v="-1">&minus;</button><b id="vol">6</b><button data-v="1">+</button></div>
+  </footer>
+</main>
+
+<!-- ================= PHONE: the app outside the car ================= -->
+<main class="app" aria-label="Tesla app">
+  <header class="ahead">
+    <a class="aback" href="../../index.html">&lsaquo; All cars</a>
+    <div class="atitle"><b>Frietkot Tesla</b><span id="state">Parked &middot; Locked</span></div>
+    <div class="abatt"><span>100%</span><i></i></div>
+  </header>
+
+  <section class="hero">
+    <img src="../../assets/cars/tesla.jpg" alt="Tesla Model 3 wrapped in french fries">
+    <div class="sticker"><img src="../../assets/approved.jpg" alt=""><span>Elon Musk approved</span></div>
+    <div class="range"><b>487</b> km<small>Model 3 &middot; Full fry</small></div>
+  </section>
+
+  <section class="tiles">
+    <button id="lock" class="tile on"><b>Lock</b><span>Locked</span></button>
+    <button id="clim" class="tile"><b>Climate</b><span>Off</span></button>
+    <button id="frunkA" class="tile"><b>Frunk</b><span>Closed</span></button>
+    <button id="trunk" class="tile"><b>Trunk</b><span>Closed</span></button>
+  </section>
+
+  <section class="cards">
+    <article class="card"><h2>Climate</h2><div class="trow"><button data-t="-1">&minus;</button><b id="atemp">21.0&deg;</b><button data-t="1">+</button></div><p id="cnote" class="dim">Cabin 2&deg; &middot; Fryer cold</p></article>
+    <article class="card"><h2>Location</h2><p>Frietkot De Gouden Frieten</p><p class="dim">Parked 12 m from the fryer &middot; updated now</p></article>
+    <article class="card"><h2>Charging</h2><p>Not plugged in</p><p class="dim">Fully fried. 487 km of crisp.</p></article>
+    <article class="card"><h2>Security</h2><p>Sentry mode on</p><p class="dim">Watching for hungry people.</p></article>
+    <div class="list">
+      <button id="flash">Flash lights</button><button id="honk">Honk horn</button><button id="vent">Vent windows</button><button id="summon">Summon</button>
+    </div>
+  </section>
+
+  <nav class="tabs"><span class="on">Controls</span><span>Climate</span><span>Location</span><span>Security</span></nav>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="tesla.js"></script>
 </body>
 </html>
