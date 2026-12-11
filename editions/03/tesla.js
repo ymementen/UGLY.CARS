@@ -36,8 +36,7 @@
 
   function setTemp(d) {
     temp = Math.max(15, Math.min(28, temp + d * 0.5));
-    var s = temp.toFixed(1);
-    $("temp").textContent = s; $("atemp").textContent = s;
+    $("temp").textContent = Math.round(temp); $("temp2").textContent = Math.round(temp); $("atemp").textContent = temp.toFixed(1);
   }
   document.querySelectorAll("[data-t]").forEach(function (b) { b.onclick = function () { tick(); setTemp(+b.dataset.t); }; });
   document.querySelectorAll("[data-v]").forEach(function (b) {
@@ -65,8 +64,8 @@
   function trunkMsg() { toast(trunkOpen ? "Trunk open. Contents: mayo and samurai" : "Trunk closed"); }
 
   /* ----- laptop: the touchscreen ----- */
-  var speed = 0, gear = "P", my = 0, navOn = false;
-  var speedBox = $("speedbox"), speedEl = $("speed"), map = $("map");
+  var speed = 0, gear = "P", navOn = false;
+  var speedBox = $("speedbox"), speedEl = $("speed"), stage = $("stage");
   document.querySelectorAll("#gears button").forEach(function (b) {
     b.onclick = function () {
       tick();
@@ -81,8 +80,9 @@
     speed += (target - speed) * 0.03;
     if (Math.abs(speed) < 0.05) speed = 0;
     speedEl.textContent = Math.round(Math.abs(speed));
-    speedBox.classList.toggle("on", gear === "D" || gear === "R");
-    my += speed * 1.6; map.style.setProperty("--my", my + "px");
+    var moving = gear === "D" || gear === "R";
+    speedBox.classList.toggle("on", moving);
+    stage.classList.toggle("drive", Math.abs(speed) > 0.5);
     requestAnimationFrame(loop);
   })();
 
@@ -91,9 +91,11 @@
   $("lockL").onclick = function () { tick(); setLock(!locked); toast(locked ? "Doors locked" : "Doors unlocked. Anyone can take a fry"); };
   $("navbox").onclick = function () {
     tick(); navOn = !navOn;
-    $("navtxt").textContent = navOn ? "Frietkot · 0.3 km · 1 min" : "Navigate";
+    $("navtxt").textContent = navOn ? "Frietkot \u00B7 0.3 km" : "Navigate";
     toast(navOn ? "Route set. Put the car in D" : "Navigation cancelled");
   };
+  $("goHome").onclick = function () { tick(); toast("Navigating to the Frietkot. 0.3 km, 1 min"); };
+  $("goWork").onclick = function () { tick(); toast("Work is not set. Nobody works in a fry car"); };
   var playing = true, prog = 0.06, songs = ["Samurai Saus", "Mayo Mayo", "Fryer on the Roof", "Large Fries, Small Heart"], si = 0;
   $("pp").onclick = function () {
     playing = !playing;
@@ -106,38 +108,12 @@
     if (!playing) return;
     prog = Math.min(1, prog + 0.004);
     $("prog").style.width = (prog * 100) + "%";
-    var left = Math.round((1 - prog) * 223), m = Math.floor(left / 60), s = ("0" + (left % 60)).slice(-2);
-    $("left").textContent = "-" + m + ":" + s;
     if (prog >= 1) { si = (si + 1) % songs.length; $("song").textContent = songs[si]; prog = 0; }
   }, 1000);
-  document.querySelectorAll("[data-z]").forEach(function (b) { b.onclick = function () { tick(); toast("Zoomed. The map is mostly fryers anyway"); }; });
-
-  var cam = $("camview"), apps = $("apps");
-  function openCam(v) { cam.hidden = !v; }
-  $("camx").onclick = function () { openCam(false); };
-  $("b-cam").onclick = function () { tick(); openCam(cam.hidden); };
-  $("b-app").onclick = function () { tick(); apps.hidden = !apps.hidden; };
-  $("b-car").onclick = function () { tick(); toast("Controls: frunk, trunk and lock are on the left"); };
-  $("b-mus").onclick = function () { tick(); openCam(false); };
-  $("b-wip").onclick = function () { tick(); toast("Wipers on. Light drizzle, heavy mayo"); };
-  ["b-sh", "b-fan", "b-seat", "b-rd", "b-fd"].forEach(function (id) {
-    $(id).onclick = function () { tick(); this.classList.toggle("on"); };
-  });
-  apps.querySelectorAll("button").forEach(function (b) {
-    b.onclick = function () {
-      apps.hidden = true;
-      var a = b.dataset.a;
-      if (a === "toy") { fart(); toast("Emissions Testing Mode"); }
-      else if (a === "cam") { tick(); openCam(true); }
-      else if (a === "nav") { tick(); $("navbox").click(); }
-      else if (a === "man") { tick(); toast("Owner's Manual: page 1 says fries"); }
-      else if (a === "web") { tick(); toast("Browser unavailable while driving a fryer"); }
-      else { tick(); toast("Calendar: Friday, fries"); }
-    };
-  });
-  document.addEventListener("click", function (e) {
-    if (!apps.hidden && !apps.contains(e.target) && e.target.closest("#b-app") === null) apps.hidden = true;
-  });
+  $("b-car").onclick = function () { tick(); toast("Controls: frunk, trunk and lock are on the screen"); };
+  var appMsg = { phone: "Phone: no signal. The car is a fryer", audio: "Audio: only sizzling is available", bt: "Bluetooth: paired with a deep fryer", sp: "Music: Samurai Saus, on repeat", cam: "Camera: front view only. Rear camera is covered in mayo", vid: "Theater: Fast & Fried" };
+  document.querySelectorAll("[data-a]").forEach(function (b) { b.onclick = function () { tick(); toast(appMsg[b.dataset.a]); }; });
+  $("toy").onclick = function () { fart(); toast("Emissions Testing Mode"); };
 
   /* ----- phone: the app ----- */
   $("lock").onclick = function () { tick(); setLock(!locked); toast(locked ? "Doors locked" : "Doors unlocked. Anyone can take a fry"); };
