@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Ugly Cars 03 - Tesla Model 3</title>
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="fries.css">
+</head>
+<body class="friespage">
+
+  <!-- LAPTOP READING: the menu board -->
+  <main class="menu" aria-label="Menu">
+    <header class="m-head">
+      <p class="m-open">Open 24/7 // No charging, only frying</p>
+      <h1>Frietkot<br><span class="pink">Tesla</span></h1>
+    </header>
+
+    <figure class="m-photo">
+      <img src="../../assets/cars/tesla.jpg" alt="A Tesla Model 3 wrapped in french fries">
+      <figcaption>Nr. 1 &mdash; our bestseller. Also our only product.</figcaption>
+    </figure>
+
+    <section class="m-list">
+      <h2>Menu</h2>
+      <ul>
+        <li><span>The whole car, large</span><i></i><b>&euro;42.990</b></li>
+        <li><span>Bonnet only</span><i></i><b>&euro;4,50</b></li>
+        <li><span>Boot, with sauce</span><i></i><b>&euro;6,00</b></li>
+        <li><span>Door (x4), each</span><i></i><b>&euro;3,00</b></li>
+        <li><span>Wing mirror, crispy</span><i></i><b>&euro;2,50</b></li>
+        <li><span>Wheel (do not eat)</span><i></i><b>&euro;1,00</b></li>
+      </ul>
+      <h2>Sauces</h2>
+      <ul>
+        <li><span>Mayo</span><i></i><b>+&euro;0,80</b></li>
+        <li><span>Samurai</span><i></i><b>+&euro;0,80</b></li>
+        <li><span>Autopilot (stays in the fryer)</span><i></i><b>Free</b></li>
+      </ul>
+      <p class="m-foot">No refunds. No charging. 0&ndash;100 in 3.1 s, 0&ndash;hungry in 1.</p>
+    </section>
+
+    <nav class="m-back"><a href="../../index.html">All cars</a></nav>
+  </main>
+
+  <!-- PHONE READING: the receipt -->
+  <main class="receipt" aria-label="Receipt">
+    <div class="paper">
+      <img class="r-photo" src="../../assets/cars/tesla.jpg" alt="A Tesla Model 3 wrapped in french fries">
+      <p class="r-line c big">Frietkot Tesla</p>
+      <p class="r-line c">Order #0042 // Take-away</p>
+      <p class="r-line c">Delivered in 0 min. It drove itself.</p>
+      <hr class="r-line">
+      <p class="r-line row"><span>1x Tesla Model 3, large</span><span>42.990,00</span></p>
+      <p class="r-line row"><span>1x Mayo</span><span>0,80</span></p>
+      <p class="r-line row"><span>1x Samurai</span><span>0,80</span></p>
+      <p class="r-line row"><span>Extra salt (rust)</span><span>0,00</span></p>
+      <p class="r-line row"><span>Autopilot</span><span>FREE</span></p>
+      <hr class="r-line">
+      <p class="r-line row sub"><span>Subtotal</span><span>43.001,60</span></p>
+      <p class="r-line row"><span>Tip: 0%, you ate nothing</span><span>0,00</span></p>
+      <p class="r-line row total"><span>Total</span><span>43.001,60</span></p>
+      <hr class="r-line">
+      <p class="r-line c">Please take your car home.<br>We do not want it anymore.</p>
+      <p class="r-line c bars" aria-hidden="true"></p>
+      <p class="r-line c">No refunds. No charging.</p>
+      <p class="r-line c back"><a href="../../index.html">All cars</a></p>
+    </div>
+  </main>
+
+  <script>
+    // number the receipt lines so they print one after the other
+    document.querySelectorAll('.paper > *').forEach(function (el, i) { el.style.setProperty('--i', i); });
+  </script>
+</body>
+</html>

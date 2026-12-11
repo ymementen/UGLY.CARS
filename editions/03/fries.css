@@ -1,0 +1,102 @@
+/* Edition 03: one car, two readings.
+   Laptop = the menu board of a frietkot. Phone = the receipt. */
+
+body.friespage { min-height: 100vh; }
+
+/* ---------- laptop: the menu ---------- */
+.receipt { display: none; }
+
+.menu {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: "head list" "photo list" "back list";
+  gap: 2.4vmin 5vmin;
+  padding: var(--pad) 5vmin;
+}
+
+.m-head { grid-area: head; }
+.m-open { font-size: clamp(11px, 1.7vmin, 18px); letter-spacing: .12em; color: var(--pink); margin-bottom: 1vmin; }
+.m-head h1 { font-size: clamp(60px, 17vmin, 240px); line-height: .84; font-weight: 400; letter-spacing: -.01em; }
+.m-head .pink { text-shadow: 0 0 .25em rgba(255,43,214,.55); }
+
+.m-photo { grid-area: photo; position: relative; min-height: 0; border: .6vmin solid var(--green); box-shadow: 0 0 3vmin rgba(0,255,26,.35); overflow: hidden; }
+.m-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 47%; }
+.m-photo figcaption { position: absolute; left: 0; bottom: 0; background: var(--pink); color: #000; padding: .6vmin 1.4vmin; font-size: clamp(11px, 1.8vmin, 20px); letter-spacing: .06em; }
+
+.m-list { grid-area: list; align-self: center; }
+.m-list h2 { font-size: clamp(30px, 7vmin, 110px); font-weight: 400; line-height: 1; color: var(--pink); margin: 0 0 1.4vmin; }
+.m-list h2:not(:first-child) { margin-top: 4vmin; }
+.m-list ul { list-style: none; }
+.m-list li { display: flex; align-items: baseline; gap: 1.2vmin; font-size: clamp(18px, 4.3vmin, 62px); line-height: 1.22; }
+.m-list li i { flex: 1; border-bottom: .5vmin dotted var(--green); opacity: .6; transform: translateY(-.5vmin); }
+.m-list li b { font-weight: 400; color: var(--pink); white-space: nowrap; }
+.m-list li:hover { background: var(--green); color: #000; }
+.m-list li:hover i { border-color: #000; }
+.m-list li:hover b { color: #000; }
+.m-foot { margin-top: 3.4vmin; font-size: clamp(11px, 1.9vmin, 22px); letter-spacing: .08em; opacity: .75; }
+
+.m-back { grid-area: back; font-size: clamp(11px, 1.6vmin, 15px); }
+
+/* ---------- phone (or any narrow window): the receipt ---------- */
+@media (max-width: 760px) {
+  .menu { display: none; }
+  .receipt { display: block; padding: 3vmin 0 6vmin; }
+
+  .paper {
+    --edge: 12px;
+    position: relative;
+    width: min(94vw, 440px);
+    margin: 0 auto;
+    padding: 18px 16px 34px;
+    border: 2px dashed var(--green);
+    border-bottom: 0;
+    background: #000;
+    font-family: "Courier New", Courier, monospace;
+    font-weight: 700;
+    font-size: clamp(14px, 4.1vw, 18px);
+    line-height: 1.35;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    box-shadow: 0 0 24px rgba(0,255,26,.25);
+  }
+  /* torn zig-zag bottom edge */
+  .paper::after {
+    content: "";
+    position: absolute;
+    left: -2px; right: -2px; bottom: calc(var(--edge) * -1);
+    height: var(--edge);
+    background:
+      linear-gradient(135deg, #000 50%, transparent 50%) 0 0 / calc(var(--edge) * 1.4) var(--edge),
+      linear-gradient(225deg, #000 50%, transparent 50%) 0 0 / calc(var(--edge) * 1.4) var(--edge);
+    -webkit-mask: linear-gradient(#000, #000);
+    filter: drop-shadow(0 2px 0 var(--green));
+  }
+
+  .r-photo {
+    display: block; width: 100%; height: 190px; object-fit: cover; object-position: 30% 47%;
+    filter: grayscale(1) contrast(1.3) brightness(1.1) sepia(1) hue-rotate(78deg) saturate(5);
+    margin-bottom: 14px;
+  }
+  .r-line { margin: 2px 0; }
+  .r-line.c { text-align: center; }
+  .r-line.big { font-family: "Anton", Impact, sans-serif; font-weight: 400; font-size: 2.3em; line-height: 1; color: var(--pink); margin: 4px 0 8px; letter-spacing: .01em; }
+  .r-line.row { display: flex; justify-content: space-between; gap: 12px; }
+  .r-line.row span:last-child { white-space: nowrap; color: var(--pink); }
+  .r-line.total { font-size: 1.35em; margin-top: 6px; }
+  hr.r-line { border: 0; border-top: 2px dashed var(--green); margin: 10px 0; opacity: .7; }
+  .r-line.bars { margin: 14px 0 8px; height: 44px;
+    background: repeating-linear-gradient(90deg, var(--green) 0 2px, transparent 2px 4px, var(--green) 4px 5px, transparent 5px 9px, var(--green) 9px 12px, transparent 12px 14px);
+  }
+  .r-line.back { margin-top: 14px; font-size: .8em; }
+
+  /* the receipt prints line by line */
+  .r-line, .r-photo { animation: print .35s steps(6, end) both; animation-delay: calc(var(--i, 0) * .22s); }
+  @keyframes print { from { clip-path: inset(0 0 100% 0); transform: translateY(-6px); } to { clip-path: inset(0 0 0 0); transform: none; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r-line, .r-photo { animation: none !important; }
+}
