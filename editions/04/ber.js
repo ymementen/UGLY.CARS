@@ -1,24 +1,24 @@
 (function () {
-  var F = 6, R = [0, 1, 2, 3, 3, 4];           // rear image per step
+  var F = 6, R = [0, 1, 2, 3, 5, 4];           // rear image per step
   var rear = document.getElementById('rear'), front = document.getElementById('front');
   var pair = document.getElementById('pair'), line = document.getElementById('line');
-  var go = document.getElementById('go'), count = document.getElementById('count');
+  var go = document.getElementById('go');
   var rimgs = [], fimgs = [];
   function mk(parent, src, list) {
     var i = new Image(); i.src = src; i.alt = ''; parent.appendChild(i); list.push(i);
   }
   for (var i = 0; i < F; i++) mk(front, '../../assets/cars/ber-f' + i + '.webp', fimgs);
-  for (var j = 0; j < 5; j++) mk(rear, '../../assets/cars/ber-r' + j + '.webp', rimgs);
+  for (var j = 0; j < 6; j++) mk(rear, '../../assets/cars/ber-r' + j + '.webp', rimgs);
 
+  var head = 'Make this Citroën (even more) ugly';
   var texts = [
-    'A normal Citroën Berlingo. Nothing to see here.',
-    'Dirt. Years of it.',
-    'Steel wheels. The hubcaps left.',
-    'Purple fender. Stickers. Nobody asked.',
-    'Scoops. Horns. A spoiler on a Berlingo.',
-    'Neon tape. It holds everything together.'
+    head,
+    'Years of dirt land on the car.',
+    'The hubcaps get stolen. Steel wheels.',
+    'The fender goes purple. Stickers everywhere.',
+    'Hood scoops, roof horns and a spoiler. On a Berlingo.',
+    'Neon tape holds it all together.'
   ];
-  var btn = ['Tap the car', 'Get dirty', 'Remove hubcaps', 'Paint it', 'Upgrade it', 'Tape it', 'Start over'];
 
   var ctx = null;
   function ac() {
@@ -63,22 +63,20 @@
   function show(s) {
     fimgs.forEach(function (im, k) { im.classList.toggle('on', k === s); });
     rimgs.forEach(function (im, k) { im.classList.toggle('on', k === R[s]); });
-    count.textContent = s + ' / 5';
-    go.textContent = btn[s + 1 > 5 ? 6 : s + 1];
+    go.textContent = s >= 5 ? 'Start over' : 'Upgrade';
   }
   function click() {
     var a = ac();
     if (step >= 5) {
       step = 0; show(0);
       if (a) { tone(a, 'sine', 900, 150, .3, .15); }
-      type(texts[0], .6); go.textContent = btn[0]; return;
+      type(texts[0], .6); return;
     }
     step++;
     show(step);
     var d = a ? sounds[step](a) : 1;
     type(texts[step], d);
     pair.classList.remove('shake'); void pair.offsetWidth; pair.classList.add('shake');
-    if (step >= 5) go.textContent = btn[6];
   }
   pair.addEventListener('click', click);
   go.addEventListener('click', click);

@@ -3,14 +3,13 @@ body.berpage {
   display: flex; flex-direction: column; align-items: center;
   --h: min(calc(100dvh - 150px), 66.6vw);
 }
-.berpage header {
-  width: 100%; display: flex; justify-content: space-between;
-  padding: 1.2vmin var(--pad); font-size: clamp(14px, 2.4vmin, 26px); letter-spacing: .08em;
-  height: 36px; align-items: center;
+.berpage h1#line {
+  font-weight: 400; font-size: clamp(18px, 4.2vmin, 46px); letter-spacing: .04em; text-align: center;
+  height: 70px; display: flex; align-items: center; justify-content: center;
+  padding: 0 var(--pad); line-height: 1.05; flex: 0 0 auto;
 }
-#count { color: var(--pink); }
 .pair {
-  display: flex; height: var(--h); width: calc(var(--h) * 1.5);
+  display: flex; height: var(--h); width: calc(var(--h) * 1.5); flex: 0 0 auto;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
   box-shadow: 0 0 0 2px var(--green);
 }
@@ -29,17 +28,18 @@ body.berpage {
   width: 100%; padding: 1vmin var(--pad); display: flex; align-items: center;
   justify-content: center; gap: 2.5vmin; flex-wrap: wrap; flex: 1; min-height: 0;
 }
-#line { font-size: clamp(16px, 3.4vmin, 34px); letter-spacing: .04em; min-height: 1.2em; text-align: center; }
 #go {
-  font: inherit; text-transform: uppercase; font-size: clamp(16px, 3vmin, 30px);
-  background: var(--pink); color: #000; border: 0; padding: .35em .9em; cursor: pointer;
+  font: inherit; text-transform: uppercase; font-size: clamp(18px, 3.4vmin, 32px);
+  background: var(--pink); color: #000; border: 0; padding: .35em 1.2em; cursor: pointer;
   letter-spacing: .06em;
 }
 #go:hover, #go:focus-visible { background: var(--green); outline: none; }
 .berpage .all { font-size: clamp(12px, 1.9vmin, 18px); opacity: .8; }
 @media (max-width: 760px) {
   body.berpage { justify-content: center; }
-  .berpage footer { flex: 0 0 auto; padding-top: 4vmin; }
-  .berpage header { position: absolute; top: 0; }
-  .berpage footer { flex-direction: column; gap: 1.2vmin; }
+  #rear { display: none; }
+  .pair { width: 100vw; height: min(calc(100dvh - 200px), 140vw); }
+  .side { width: 100%; }
+  .berpage footer { flex: 0 0 auto; padding-top: 3vmin; flex-direction: column; gap: 1.5vmin; }
+  .berpage h1#line { font-size: 26px; }
 }
