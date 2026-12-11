@@ -57,60 +57,52 @@
     <div class="bezel"></div>
     <div class="glass" id="glass">
       <div class="ui" id="ui">
+        <div class="carbig" id="carbig"><i class="shadow"></i><img src="../../assets/cars/tesla-cut.webp" alt="Tesla Model 3 wrapped in french fries"></div>
 
-        <header class="top">
-          <div class="tl">
-            <div class="gear" id="gears"><button class="on" data-g="P">P</button><button data-g="R">R</button><button data-g="N">N</button><button data-g="D">D</button></div>
-            <span class="bat"><i><b></b></i>100%</span>
-          </div>
-          <div class="tm">
-            <button id="lockL" aria-label="Lock"><svg class="ic"><use href="#i-lock"/></svg></button>
-            <span class="who"><svg class="ic"><use href="#i-person"/></svg>Elon</span>
-            <svg class="ic"><use href="#i-cam"/></svg>
-          </div>
-          <div class="tr"><span id="clock">16:55</span><span>2&deg;C</span><span class="airbag">Passenger<br>airbag off</span></div>
-        </header>
+        <button class="lab frunk" id="frunkL"><small>FRUNK</small><b id="frunkT">CLOSED</b><i></i></button>
+        <button class="lab lockb" id="lockL" aria-label="Lock"><svg class="ic"><use href="#i-lock"/></svg><i></i></button>
+        <button class="lab trunk" id="trunkL"><small>TRUNK</small><b id="trunkT">CLOSED</b><i></i></button>
 
-        <div class="telltales"><svg class="ic g"><use href="#i-light"/></svg><svg class="ic g2"><use href="#i-light"/></svg><svg class="ic r"><use href="#i-seatbelt"/></svg></div>
+        <div class="gear" id="gears"><button class="on" data-g="P">P</button><button data-g="R">R</button><button data-g="N">N</button><button data-g="D">D</button></div>
+        <div class="range"><span>487 km</span><i class="batt"><b></b></i></div>
         <div class="speed" id="speedbox"><b id="speed">0</b><small>km/h</small></div>
 
-        <div class="stage" id="stage">
-          <figure class="photo"><img src="../../assets/cars/tesla.jpg" alt="Tesla Model 3 wrapped in french fries"></figure>
-          <button class="lab frunk" id="frunkL"><small>Frunk</small><b id="frunkT">Closed</b><i></i></button>
-          <div class="lab lockline"><i></i></div>
-          <button class="lab trunk" id="trunkL"><small>Trunk</small><b id="trunkT">Closed</b><i></i></button>
+        <div class="topbar">
+          <span class="t" id="clock">16:55</span><span class="t">2&deg; C</span>
+          <span class="sp"></span>
+          <span class="sos">SOS</span>
+          <span class="who"><svg class="ic"><use href="#i-person"/></svg>Elon</span>
+          <svg class="ic"><use href="#i-warn"/></svg><svg class="ic"><use href="#i-sun"/></svg><svg class="ic rec"><use href="#i-rec"/></svg>
         </div>
+        <button class="navbox" id="navbox"><svg class="ic"><use href="#i-nav"/></svg><span id="navtxt">Navigate</span><b>&rsaquo;</b></button>
 
-        <div class="cards">
-          <div class="media">
-            <div class="mtop"><div class="art"></div><div class="meta"><b id="song">Samurai Saus</b><span>The Frietkots</span></div></div>
-            <div class="prog"><i id="prog"></i></div>
-            <div class="pc">
-              <button data-p="prev"><svg class="ic"><use href="#i-prev"/></svg></button>
-              <button id="pp"><svg class="ic"><use href="#i-pause"/></svg></button>
-              <button data-p="next"><svg class="ic"><use href="#i-next"/></svg></button>
-            </div>
+        <div class="player" id="player">
+          <div class="art"></div>
+          <div class="meta"><small><i class="sp-dot"></i>frietkot</small><b id="song">Samurai Saus</b><span>The Frietkots</span></div>
+          <div class="pc">
+            <button data-p="prev"><svg class="ic"><use href="#i-prev"/></svg></button>
+            <button id="pp"><svg class="ic"><use href="#i-pause"/></svg></button>
+            <button data-p="next"><svg class="ic"><use href="#i-next"/></svg></button>
           </div>
-          <div class="navc">
-            <button class="srch" id="navbox"><svg class="ic"><use href="#i-nav"/></svg><span id="navtxt">Navigate</span></button>
-            <div class="hw"><button id="goHome"><svg class="ic"><use href="#i-pin"/></svg>Frietkot</button><button id="goWork"><svg class="ic"><use href="#i-trunk"/></svg>Work</button></div>
-          </div>
+          <div class="prog"><i id="prog"></i></div>
         </div>
-        <div class="dots"><i></i><i class="on"></i><i></i></div>
-
-        <footer class="dock">
-          <button class="d-car" id="b-car"><svg class="ic"><use href="#i-car"/></svg></button>
-          <div class="temp"><button data-t="-1">&lsaquo;</button><b id="temp">21</b><button data-t="1">&rsaquo;</button></div>
-          <div class="dapps">
-            <button class="dapp a-phone" data-a="phone" aria-label="Phone"><svg class="ic"><use href="#i-phone"/></svg></button>
-            <button class="dapp a-audio" data-a="audio" aria-label="Audio"><i></i><i></i><i></i><i></i></button>
-            <button class="dapp a-bt" data-a="bt" aria-label="Bluetooth"><svg class="ic"><use href="#i-bt"/></svg></button>
-            <button class="dapp a-sp" data-a="sp" aria-label="Music"><svg viewBox="0 0 24 24" class="ic"><path d="M5 9c5-1.500 10-1 14 1.500M6 12.500c4-1 8-.700 11.500 1.300M7 16c3-.700 6-.500 9 1"/></svg></button>
-            <button class="dapp a-cam" data-a="cam" aria-label="Camera"><i></i></button>
-            <button class="dapp a-vid" data-a="vid" aria-label="Theater"><svg class="ic"><use href="#i-play"/></svg></button>
-            <button class="dapp a-toy" id="toy" aria-label="Toybox">T</button>
-          </div>
-          <div class="temp r"><button data-t="-1">&lsaquo;</button><b id="temp2">21</b><button data-t="1">&rsaquo;</button></div>
+        <div class="camview" id="camview" hidden><img src="../../assets/cars/tesla.jpg" alt="Camera view"><div class="ctag"><i></i>Camera</div><button id="camx">&times;</button></div>
+        <nav class="apps" id="apps" hidden>
+          <button data-a="toy"><span>Toybox</span></button><button data-a="cam"><span>Camera</span></button><button data-a="nav"><span>Navigation</span></button><button data-a="man"><span>Manual</span></button><button data-a="web"><span>Browser</span></button><button data-a="cal"><span>Calendar</span></button>
+        </nav>
+        <footer class="bar">
+          <button class="b" title="Controls" id="b-car"><svg class="ic"><use href="#i-car"/></svg></button>
+          <button class="b" id="b-mus"><svg class="ic"><use href="#i-music"/></svg></button>
+          <button class="b" id="b-cam"><svg class="ic"><use href="#i-cam"/></svg></button>
+          <button class="b" id="b-wip"><svg class="ic"><use href="#i-wiper"/></svg></button>
+          <button class="b" id="b-app"><svg class="ic"><use href="#i-up"/></svg></button>
+          <span class="gap"></span>
+          <button class="b" id="b-sh"><svg class="ic"><use href="#i-seatheat"/></svg></button>
+          <button class="b" id="b-fan"><svg class="ic"><use href="#i-fan"/></svg></button>
+          <div class="temp"><button data-t="-1">&lsaquo;</button><b id="temp">21.0</b><sup>&deg;</sup><button data-t="1">&rsaquo;</button></div>
+          <button class="b" id="b-seat"><svg class="ic"><use href="#i-seat"/></svg></button>
+          <button class="b" id="b-rd"><svg class="ic"><use href="#i-defr"/></svg></button>
+          <button class="b" id="b-fd"><svg class="ic"><use href="#i-defr"/></svg></button>
           <div class="vol"><button data-v="-1">&lsaquo;</button><svg class="ic"><use href="#i-vol"/></svg><button data-v="1">&rsaquo;</button></div>
         </footer>
         <div class="ttoast" id="ttoast"></div>
