@@ -16,8 +16,7 @@
     { car: 'Tesla Model 3',         place: 'Brussels',  ll: [4.3517, 50.8503], imgs: ['tesla.jpg'], th: 3 },
     { car: 'Citroën Berlingo',      place: 'Kortrijk',  ll: [3.2649, 50.8279], imgs: ['citroen-1.jpg', 'citroen-2.jpg'], th: 4 },
     { car: 'Peugeot 206',           place: 'Aalst',     ll: [4.0355, 50.9364], imgs: ['peugeot-1.jpg', 'peugeot-2.jpg'], th: 6 },
-    { car: 'Toyota Yaris',          place: 'Leuven',    ll: [4.7005, 50.8798], imgs: ['yaris.jpg'], th: 8 },
-    { car: 'Toyota with eyelashes', place: 'Tongeren',  ll: [5.4646, 50.7804], imgs: ['lashes.jpg'], th: 9 }
+    { car: 'Toyota Yaris',          place: 'Leuven',    ll: [4.7005, 50.8798], imgs: ['yaris.jpg', 'lashes.jpg'], th: 8 }
   ];
   stops.forEach(function (s, i) { s.p = px(s.ll[0], s.ll[1]); s.i = i; });
 
