@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Map - Ugly Cars 06</title>
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="map.css">
+</head>
+<body class="mappage">
+  <svg id="map" xmlns="http://www.w3.org/2000/svg">
+    <defs><clipPath id="pinclip"><circle r="20"/></clipPath></defs>
+    <g id="world"></g>
+    <g id="over"></g>
+  </svg>
+
+  <a class="all" href="../../index.html">All cars</a>
+  <div id="title">Ugly Cars 06<br><span>Where I saw them</span></div>
+
+  <div id="zoom">
+    <button id="zin" type="button" aria-label="Zoom in">+</button>
+    <button id="zout" type="button" aria-label="Zoom out">&minus;</button>
+  </div>
+  <div id="read"><span id="coord">51.00&deg;N 4.50&deg;E</span><span id="scale"><i id="bar"></i><b id="bartxt">50 km</b></span></div>
+  <button id="route" type="button">Follow the route</button>
+
+  <aside id="card" hidden>
+    <button id="close" type="button" aria-label="Close">&times;</button>
+    <img id="cimg" alt="">
+    <div id="ctext">
+      <p id="cstop"></p>
+      <h2 id="ccar"></h2>
+      <p id="cplace"></p>
+    </div>
+    <div id="cnav"><button id="prev" type="button">&larr; Back</button><button id="next" type="button">Next stop &rarr;</button></div>
+  </aside>
+
+  <script src="geo.js"></script>
+  <script src="map.js"></script>
+</body>
+</html>

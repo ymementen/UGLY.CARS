@@ -1,0 +1,57 @@
+body.mappage { height: 100vh; height: 100dvh; overflow: hidden; background: #000; position: relative; }
+#map { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; display: block; background: #000; }
+#map.drag { cursor: grabbing; }
+#map text { font-family: "Anton", "Arial Narrow", Impact, sans-serif; text-transform: uppercase; }
+
+.land-be { fill: #07200b; stroke: var(--green); stroke-width: 2.2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.land-x { fill: #070707; stroke: #164d1e; stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.grat { stroke: #0c2a12; stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; }
+.cname { fill: rgba(0,255,26,.1); font-size: 120px; letter-spacing: .12em; text-anchor: middle; }
+.route { fill: none; stroke: var(--pink); stroke-width: 3; stroke-dasharray: 3 11; stroke-linecap: round; vector-effect: non-scaling-stroke; animation: flow 1.4s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -28; } }
+.city circle { fill: #00ff1a; opacity: .55; }
+.city text { fill: rgba(255,255,255,.55); font-size: 12px; letter-spacing: .08em; }
+.pin { cursor: pointer; }
+.pin .ring { fill: #111; stroke: var(--pink); stroke-width: 3; }
+.pin .num circle { fill: var(--pink); }
+.pin .num text { fill: #000; font-size: 13px; text-anchor: middle; }
+.pin .lab { fill: #fff; font-size: 15px; letter-spacing: .08em; text-anchor: middle; paint-order: stroke; stroke: #000; stroke-width: 4px; }
+.pin:hover .ring, .pin.sel .ring { stroke: var(--green); }
+
+.mappage .all { position: fixed; top: 12px; left: var(--pad); z-index: 6; font-size: clamp(14px, 2.2vmin, 22px); letter-spacing: .06em; text-shadow: 0 0 8px #000; }
+#title { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 5; text-align: center; font-size: clamp(16px, 3vmin, 30px); line-height: 1; letter-spacing: .06em; pointer-events: none; text-shadow: 0 0 10px #000; }
+#title span { color: var(--pink); font-size: .8em; }
+#zoom { position: fixed; right: var(--pad); top: 50%; transform: translateY(-50%); z-index: 5; display: flex; flex-direction: column; gap: 6px; }
+#zoom button { width: 44px; height: 44px; font: inherit; font-size: 26px; background: #000; color: var(--green); border: 2px solid var(--green); cursor: pointer; }
+#zoom button:hover { background: var(--green); color: #000; }
+#read { position: fixed; left: var(--pad); bottom: 12px; z-index: 5; display: flex; flex-direction: column; gap: 6px; font-size: 15px; letter-spacing: .08em; text-shadow: 0 0 6px #000; pointer-events: none; }
+#scale { display: flex; align-items: center; gap: 8px; color: #fff; font-weight: 400; }
+#scale i { display: block; height: 7px; border: 2px solid #fff; border-top: 0; }
+#scale b { font-weight: 400; }
+#route { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 5; font: inherit; text-transform: uppercase; font-size: clamp(18px, 3.2vmin, 30px); background: var(--pink); color: #000; border: 0; padding: .3em 1em; letter-spacing: .06em; cursor: pointer; }
+#route:hover { background: var(--green); }
+#route.gone { display: none; }
+
+#card { position: fixed; z-index: 7; right: 0; top: 0; bottom: 0; width: min(380px, 38vw); background: #000; border-left: 2px solid var(--green); padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 10px; overflow: auto; }
+#card[hidden] { display: none; }
+#close { position: absolute; top: 6px; right: 10px; z-index: 2; width: 40px; height: 40px; font: inherit; font-size: 32px; line-height: 1; background: #000; color: var(--green); border: 2px solid var(--green); cursor: pointer; }
+#cimg { width: 100%; max-height: 58vh; object-fit: contain; background: #111; margin-top: 44px; }
+#cstop { color: var(--pink); font-size: 18px; letter-spacing: .1em; }
+#ccar { font-weight: 400; font-size: clamp(24px, 4vmin, 40px); line-height: 1; }
+#cplace { font-size: 18px; letter-spacing: .06em; color: #cfcfcf; margin-top: 4px; }
+#cnav { display: flex; gap: 8px; margin-top: auto; }
+#cnav button { flex: 1; font: inherit; text-transform: uppercase; font-size: 20px; padding: .35em .3em; background: var(--pink); color: #000; border: 0; cursor: pointer; letter-spacing: .05em; }
+#cnav button:hover { background: var(--green); }
+#cnav button:disabled { opacity: .3; cursor: default; background: #444; }
+
+@media (max-width: 760px) {
+  #card { top: auto; width: 100%; height: auto; max-height: 52dvh; border-left: 0; border-top: 2px solid var(--green); flex-direction: row; flex-wrap: wrap; align-content: flex-start; gap: 8px 12px; padding: 12px; }
+  #cimg { width: 46%; max-height: 28dvh; margin-top: 0; }
+  #ctext { flex: 1; min-width: 40%; }
+  #cnav { width: 100%; }
+  #close { top: 6px; right: 6px; }
+  #zoom { top: auto; bottom: 74px; transform: none; }
+  #title { display: none; }
+  #route { bottom: 12px; }
+  #read { bottom: 74px; font-size: 13px; }
+}
