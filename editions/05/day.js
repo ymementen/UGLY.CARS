@@ -1,26 +1,35 @@
 (function () {
   var PX_PER_HOUR = 150;
-  var imgs = { night: 'peu-night', dusk: 'peu-dusk', sunset: 'peu-sunset', day: 'peu-day' };
-  // hour -> image. Sunset photo doubles as sunrise, dusk photo as the blue hour before dawn.
+  var names = ['night', 'fog', 'dusk', 'sunrise', 'sunny', 'cart', 'day', 'storm', 'rain', 'rainbow', 'sunset'];
+  var imgs = {}; names.forEach(function (n) { imgs[n] = 'peu-' + n; });
+  // hour -> image (each frame is held a bit, then fades into the next)
   var keys = [
-    [0, 'night'], [3.5, 'night'], [5.2, 'dusk'], [6.6, 'sunset'], [8.4, 'day'],
-    [16.2, 'day'], [18.4, 'sunset'], [20.4, 'dusk'], [22.2, 'night'], [24, 'night']
+    [0, 'night'], [1.4, 'night'], [2.6, 'fog'], [3.8, 'fog'], [5.2, 'dusk'], [6.7, 'sunrise'], [7.3, 'sunrise'],
+    [9.0, 'sunny'], [9.6, 'sunny'], [11.0, 'cart'], [11.7, 'cart'], [12.7, 'day'], [13.0, 'day'],
+    [13.7, 'storm'], [14.0, 'storm'], [14.6, 'rain'], [15.2, 'rain'], [16.2, 'rainbow'], [16.8, 'rainbow'],
+    [18.4, 'sunset'], [18.8, 'sunset'], [20.4, 'dusk'], [22.2, 'night'], [24, 'night']
   ];
-  var sky = [[0, '#0a0e1c'], [3.5, '#0a0e1c'], [5.2, '#34457a'], [6.6, '#e0805a'], [8.4, '#cfd2dc'],
-             [16.2, '#cfd2dc'], [18.4, '#e0703c'], [20.4, '#34457a'], [22.2, '#0a0e1c'], [24, '#0a0e1c']];
+  var sky = [[0, '#0a0e1c'], [1.4, '#0a0e1c'], [2.6, '#1c1c1e'], [3.8, '#1c1c1e'], [5.2, '#34457a'], [6.7, '#e8a98a'],
+             [7.3, '#e8a98a'], [9.0, '#4f8fd8'], [11.7, '#4f8fd8'], [12.7, '#cfd2dc'], [13.7, '#575760'],
+             [14.6, '#7a8088'], [16.2, '#5a6270'], [18.4, '#e0703c'], [20.4, '#34457a'], [22.2, '#0a0e1c'], [24, '#0a0e1c']];
   var events = [
     [0, 'The 206 has been here all night. Scroll to start the day.'],
-    [1.5, 'Nobody watching. The flames shine brighter than the streetlight.'],
-    [3.3, 'The supermarket sleeps. The underglow does not.'],
-    [5.0, 'Headlights still on. The battery is not thrilled.'],
+    [1.4, 'Nobody watching. The flames shine brighter than the streetlight.'],
+    [2.6, 'Fog. You only see the headlights, the flames and the pink glow.'],
+    [4.4, 'The supermarket sleeps. The underglow does not.'],
+    [5.2, 'Headlights still on. The battery is not thrilled.'],
     [6.5, 'Sunrise. Somebody finally turns off the lights.'],
-    [8.0, 'First shopping cart of the day rolls past.'],
-    [10.0, 'Morning shoppers. Nobody looks at the flames.'],
-    [12.0, 'Noon. Parked perfectly. In the wrong style.'],
-    [14.0, 'Still parked. Still very much a Peugeot.'],
-    [16.0, 'School kids walk by. One points at the flames.'],
-    [17.8, 'Golden hour. The flames pretend to be cool.'],
-    [19.0, 'Last carts. The car waits for dark.'],
+    [7.6, 'Dew on the hood. The flames go back to black.'],
+    [9.0, 'Blue sky. The 206 pretends to be a normal car.'],
+    [10.3, 'Morning shoppers. Nobody looks at the flames.'],
+    [11.0, 'A pigeon lands on the roof. A shopping cart parks itself next to the car.'],
+    [12.7, 'Noon. The clouds roll in. Parked perfectly, in the wrong style.'],
+    [13.6, 'Storm clouds. The car does not care.'],
+    [14.5, 'Heavy rain. The flames get a free wash.'],
+    [16.0, 'It stops. A rainbow over a Peugeot. Nobody sees it.'],
+    [17.4, 'School kids walk by. One points at the flames.'],
+    [18.4, 'Golden hour. The flames pretend to be cool.'],
+    [19.4, 'Last carts. The car waits for dark.'],
     [20.4, 'Headlights on. The flames start to glow green.'],
     [22.0, 'The underglow switches on. Pink on wet asphalt.'],
     [23.5, 'Back to midnight. Same spot, same car, same pink.']

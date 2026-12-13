@@ -1,7 +1,7 @@
-body.daypage { background: #05060f; color: #fff; overflow-x: hidden; }
+body.daypage { background: #000; color: #fff; overflow-x: hidden; }
 #tall { height: calc(3600px + 100dvh); }   /* 24 hours x 150 px */
 
-#scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #05060f; }
+#scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #000; }
 .layer { position: absolute; inset: 0; }
 .layer img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .bgl { display: none; }
