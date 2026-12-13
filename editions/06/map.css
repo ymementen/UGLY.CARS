@@ -35,7 +35,9 @@ body.mappage { height: 100vh; height: 100dvh; overflow: hidden; background: #000
 #card { position: fixed; z-index: 7; right: 0; top: 0; bottom: 0; width: min(380px, 38vw); background: #000; border-left: 2px solid var(--green); padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 10px; overflow: auto; }
 #card[hidden] { display: none; }
 #close { position: absolute; top: 6px; right: 10px; z-index: 2; width: 40px; height: 40px; font: inherit; font-size: 32px; line-height: 1; background: #000; color: var(--green); border: 2px solid var(--green); cursor: pointer; }
-#cimg { width: 100%; max-height: 58vh; object-fit: contain; background: #111; margin-top: 44px; }
+#cimgs { display: flex; flex-direction: column; gap: 8px; margin-top: 44px; }
+#cimgs img { width: 100%; max-height: 58vh; object-fit: contain; background: #111; }
+#cimgs.two img { max-height: 27vh; }
 #cstop { color: var(--pink); font-size: 18px; letter-spacing: .1em; }
 #ccar { font-weight: 400; font-size: clamp(24px, 4vmin, 40px); line-height: 1; }
 #cplace { font-size: 18px; letter-spacing: .06em; color: #cfcfcf; margin-top: 4px; }
@@ -46,8 +48,10 @@ body.mappage { height: 100vh; height: 100dvh; overflow: hidden; background: #000
 
 @media (max-width: 760px) {
   #card { top: auto; width: 100%; height: auto; max-height: 52dvh; border-left: 0; border-top: 2px solid var(--green); flex-direction: row; flex-wrap: wrap; align-content: flex-start; gap: 8px 12px; padding: 12px; }
-  #cimg { width: 46%; max-height: 28dvh; margin-top: 0; }
-  #ctext { flex: 1; min-width: 40%; }
+  #cimgs { width: 100%; flex-direction: row; margin-top: 0; padding-right: 48px; }
+  #cimgs img { flex: 1; min-width: 0; max-height: 24dvh; }
+  #cimgs.two img { max-height: 24dvh; }
+  #ctext { width: 100%; }
   #cnav { width: 100%; }
   #close { top: 6px; right: 6px; }
   #zoom { top: auto; bottom: 74px; transform: none; }

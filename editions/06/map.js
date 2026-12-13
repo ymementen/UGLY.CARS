@@ -11,16 +11,13 @@
 
   // ---- the places where the photos were taken (in the order of the route) ----
   var stops = [
-    { car: 'Nissan Juke',          place: 'Ostend',      ll: [2.9286, 51.2154], img: 'juke.jpg' },
-    { car: 'Mercedes S63 Brabus',  place: 'Antwerp',     ll: [4.4025, 51.2194], img: 'merc-1.jpg' },
-    { car: 'Mercedes S63 Brabus',  place: 'Mechelen',    ll: [4.4776, 51.0259], img: 'merc-2.jpg' },
-    { car: 'Tesla Model 3',        place: 'Brussels',    ll: [4.3517, 50.8503], img: 'tesla.jpg' },
-    { car: 'Citroën Berlingo',     place: 'Kortrijk',    ll: [3.2649, 50.8279], img: 'citroen-1.jpg' },
-    { car: 'Citroën Berlingo',     place: 'Roeselare',   ll: [3.1243, 50.9467], img: 'citroen-2.jpg' },
-    { car: 'Peugeot 206',          place: 'Aalst',       ll: [4.0355, 50.9364], img: 'peugeot-1.jpg' },
-    { car: 'Peugeot 206',          place: 'Dendermonde', ll: [4.1018, 51.0286], img: 'peugeot-2.jpg' },
-    { car: 'Toyota Yaris',         place: 'Leuven',      ll: [4.7005, 50.8798], img: 'yaris.jpg' },
-    { car: 'Toyota with eyelashes', place: 'Tongeren',   ll: [5.4646, 50.7804], img: 'lashes.jpg' }
+    { car: 'Nissan Juke',           place: 'Ostend',    ll: [2.9286, 51.2154], imgs: ['juke.jpg'], th: 0 },
+    { car: 'Mercedes S63 Brabus',   place: 'Antwerp',   ll: [4.4025, 51.2194], imgs: ['merc-1.jpg', 'merc-2.jpg'], th: 1 },
+    { car: 'Tesla Model 3',         place: 'Brussels',  ll: [4.3517, 50.8503], imgs: ['tesla.jpg'], th: 3 },
+    { car: 'Citroën Berlingo',      place: 'Kortrijk',  ll: [3.2649, 50.8279], imgs: ['citroen-1.jpg', 'citroen-2.jpg'], th: 4 },
+    { car: 'Peugeot 206',           place: 'Aalst',     ll: [4.0355, 50.9364], imgs: ['peugeot-1.jpg', 'peugeot-2.jpg'], th: 6 },
+    { car: 'Toyota Yaris',          place: 'Leuven',    ll: [4.7005, 50.8798], imgs: ['yaris.jpg'], th: 8 },
+    { car: 'Toyota with eyelashes', place: 'Tongeren',  ll: [5.4646, 50.7804], imgs: ['lashes.jpg'], th: 9 }
   ];
   stops.forEach(function (s, i) { s.p = px(s.ll[0], s.ll[1]); s.i = i; });
 
@@ -52,7 +49,7 @@
   var pinEls = stops.map(function (s, i) {
     var g = el('g', { class: 'pin' }, over);
     el('circle', { class: 'ring', r: 22 }, g);
-    el('image', { href: '../../assets/thumbs/t' + i + '.webp', x: -20, y: -20, width: 40, height: 40, 'clip-path': 'url(#pinclip)', preserveAspectRatio: 'xMidYMid slice' }, g);
+    el('image', { href: '../../assets/thumbs/t' + s.th + '.webp', x: -20, y: -20, width: 40, height: 40, 'clip-path': 'url(#pinclip)', preserveAspectRatio: 'xMidYMid slice' }, g);
     var nm = el('g', { class: 'num', transform: 'translate(16 -16)' }, g); el('circle', { r: 10 }, nm);
     var nt = el('text', { y: 4.5 }, nm); nt.textContent = i + 1;
     var lb = el('text', { class: 'lab', y: 40 }, g); lb.textContent = s.place;
@@ -156,10 +153,12 @@
   function hideHint() { routeBtn.classList.add('gone'); }
   function openStop(i) {
     cur = i; var s = stops[i]; hideHint();
-    document.getElementById('cimg').src = '../../assets/cars/' + s.img;
+    var box = document.getElementById('cimgs'); box.innerHTML = '';
+    box.className = s.imgs.length > 1 ? 'two' : '';
+    s.imgs.forEach(function (f) { var im = new Image(); im.src = '../../assets/cars/' + f; im.alt = s.car; box.appendChild(im); });
     document.getElementById('cstop').textContent = 'Stop ' + (i + 1) + ' of ' + stops.length;
     document.getElementById('ccar').textContent = s.car;
-    document.getElementById('cplace').innerHTML = 'Photographed in ' + s.place + '<br>' + Math.abs(s.ll[1]).toFixed(3) + '&deg;N ' + Math.abs(s.ll[0]).toFixed(3) + '&deg;E';
+    document.getElementById('cplace').innerHTML = (s.imgs.length > 1 ? 'Photographed in ' : 'Photographed in ') + s.place + '<br>' + Math.abs(s.ll[1]).toFixed(3) + '&deg;N ' + Math.abs(s.ll[0]).toFixed(3) + '&deg;E';
     document.getElementById('prev').disabled = i === 0;
     document.getElementById('next').disabled = i === stops.length - 1;
     card.hidden = false; CARD_OPEN = true;
