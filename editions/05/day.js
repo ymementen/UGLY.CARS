@@ -34,7 +34,7 @@
 
   var layers = {};
   Object.keys(imgs).forEach(function (k) {
-    [bgl, fgl].forEach(function (parent, p) {
+    [fgl].forEach(function (parent) {
       var i = new Image(); i.src = '../../assets/cars/' + imgs[k] + '.webp'; i.alt = ''; parent.appendChild(i);
       (layers[k] = layers[k] || []).push(i);
     });
