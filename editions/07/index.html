@@ -3,26 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Traffic Report - Ugly Cars 07</title>
+  <title>Ugly FM 88.7 - Ugly Cars 07</title>
   <link rel="stylesheet" href="../../style.css">
-  <link rel="stylesheet" href="cams.css?v=1">
+  <link rel="stylesheet" href="fm.css?v=1">
 </head>
-<body class="camspage">
+<body class="fmpage">
   <a class="all" href="../../index.html">All cars</a>
-  <header>
-    <p>Ugly Cars 07</p>
-    <h1>LIVE TRAFFIC REPORT</h1>
-    <p class="sub">Right now on the Antwerp and Brussels ring. Come back at 08:00 and at 23:40.</p>
-  </header>
-
-  <main class="grid">
-    <figure><div class="frame"><iframe loading="lazy" allowfullscreen src="https://players.media.verkeerscentrum.be?name=WEB_2__A0006_R1_ANTWERPEN-CENTRUM_12.6__1" title="Antwerp Centre"></iframe></div><figcaption>R1 Antwerp Centre</figcaption></figure>
-    <figure><div class="frame"><iframe loading="lazy" allowfullscreen src="https://players.media.verkeerscentrum.be?name=WEB_A0050_R1_ANTWERPEN-OOST_6.9__2" title="Antwerp East"></iframe></div><figcaption>R1 Antwerp East</figcaption></figure>
-    <figure><div class="frame"><iframe loading="lazy" allowfullscreen src="https://players.media.verkeerscentrum.be?name=WEB_2__A0026_R1_ANTWERPEN-ZUID_9.7__1" title="Antwerp South"></iframe></div><figcaption>R1 Antwerp South</figcaption></figure>
-    <figure><div class="frame"><iframe loading="lazy" allowfullscreen src="https://players.media.verkeerscentrum.be?name=WEB_H__V6008_R0_WEMMEL_44.3__J" title="Wemmel"></iframe></div><figcaption>R0 Brussels, Wemmel</figcaption></figure>
-    <figure><div class="frame"><iframe loading="lazy" allowfullscreen src="https://players.media.verkeerscentrum.be?name=WEB_V6595_R0_LEONARD_22.5_PTZ" title="Leonard"></iframe></div><figcaption>R0 Brussels, Leonard</figcaption></figure>
+  <main>
+    <p class="freq">UGLY FM 88.7 &middot; <span id="clock"></span></p>
+    <p class="onair"><i></i> ON AIR</p>
+    <h1 id="show">&nbsp;</h1>
+    <div class="dj">
+      <img id="djimg" alt="">
+      <p>with <b id="djname"></b></p>
+    </div>
+    <div class="eq" aria-hidden="true"><s></s><s></s><s></s><s></s><s></s><s></s><s></s><s></s><s></s><s></s></div>
+    <p id="now"></p>
+    <p id="ad"></p>
   </main>
-
-  <p class="src">Images: Flemish Traffic Centre (Vlaams Verkeerscentrum, AWV). Not loading? <a href="https://www.verkeerscentrum.be/verkeersinfo/camerabeelden" target="_blank" rel="noopener">Open the camera page</a>.</p>
+  <section id="sched">
+    <h2>Today on Ugly FM</h2>
+    <ol id="list"></ol>
+  </section>
+  <script src="fm.js?v=1"></script>
 </body>
 </html>
