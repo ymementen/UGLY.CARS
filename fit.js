@@ -7,9 +7,32 @@
   var main = document.getElementById("poster");
   var title = main.querySelector("[data-solo]");
   var foot = main.querySelector("[data-fixed]");
-  var flow = Array.prototype.slice.call(main.querySelectorAll(".seg"))
+  var orig = Array.prototype.slice.call(main.querySelectorAll(".seg"))
     .filter(function (el) { return el !== title && el !== foot; });
-  var n = flow.length;
+  var flow = orig, n = flow.length, all = [];
+
+  // tall phone screen: cut every line into short lines (small words stick to the next word)
+  // so the text becomes big enough to fill the whole screen
+  function lines() {
+    var out = [];
+    orig.forEach(function (el) {
+      var words = el.textContent.trim().split(/\s+/), cur = [];
+      words.forEach(function (w, i) {
+        cur.push(w);
+        var last = i === words.length - 1;
+        if (last || (w.replace(/\W/g, "").length > 3 && cur.join(" ").length > 5)) {
+          var c = document.createElement("span"); c.className = el.className; c.textContent = cur.join(" "); out.push(c); cur = [];
+        }
+      });
+    });
+    return out;
+  }
+  function setup() {
+    var portrait = innerHeight / innerWidth > 1.3;
+    flow = portrait ? lines() : orig; n = flow.length;
+    if (portrait) { var ones = []; for (var i = 0; i < n; i++) ones.push(1); all = [ones]; }
+    else all = partitions(n);
+  }
 
   // every way to cut n segments into consecutive groups -> arrays of group sizes
   function partitions(count) {
@@ -24,7 +47,6 @@
     }
     return out;
   }
-  var all = partitions(n);
 
   function row(children) {
     var r = document.createElement("div");
@@ -51,6 +73,7 @@
   }
 
   function fit() {
+    setup();
     var cs = getComputedStyle(main);
     var availW = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     var availH = main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
@@ -66,7 +89,7 @@
         r.style.fontSize = "100px";
         var rect = r.getBoundingClientRect();
         var s = 100 * availW / rect.width;       // font size that makes the row full width
-        if (i > 0) s = Math.min(s, scaled[0] * 0.8);   // nothing may outshout the car
+        if (i > 0 && !(all.length === 1 && n > 8)) s = Math.min(s, scaled[0] * 0.8);   // nothing may outshout the car
         scaled.push(s);
         total += rect.height * s / 100;
       });

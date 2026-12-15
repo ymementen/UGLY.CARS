@@ -32,7 +32,7 @@
     cy += (ty - cy) * 0.07;
 
     // speed -> high beams (smoothed so the lights swell and shrink gently)
-    var vmin = Math.min(innerWidth, innerHeight);
+    var vmin = Math.min(innerWidth, innerHeight) * (innerHeight / innerWidth > 1.3 ? 1.4 : 1);
     var speed = Math.hypot(cx - px, cy - py);
     boost += (Math.min(speed / (vmin * 0.03), 1) - boost) * 0.1;
 
