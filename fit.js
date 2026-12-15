@@ -77,10 +77,9 @@
     var cs = getComputedStyle(main);
     var availW = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     var availH = main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-
     var footSize = Math.min(15, Math.max(11, Math.min(innerWidth, innerHeight) * 0.014)); // tiny
-    var best = null;
-    all.forEach(function (sizes) {
+
+    function evaluate(sizes) {
       var b = build(sizes);
       b.foot.style.fontSize = footSize + "px";
       var footH = b.foot.getBoundingClientRect().height;
@@ -88,15 +87,32 @@
       b.rows.forEach(function (r, i) {
         r.style.fontSize = "100px";
         var rect = r.getBoundingClientRect();
-        var s = 100 * availW / rect.width;       // font size that makes the row full width
-        if (i > 0 && !(all.length === 1 && n > 8)) s = Math.min(s, scaled[0] * 0.8);   // nothing may outshout the car
-        scaled.push(s);
-        total += rect.height * s / 100;
+        var sz = 100 * availW / rect.width;       // font size that makes the row full width
+        if (i > 0 && !tall) sz = Math.min(sz, scaled[0] * 0.8);   // nothing may outshout the car
+        scaled.push(sz);
+        total += rect.height * sz / 100;
       });
       var room = availH - footH;
-      var score = Math.min(total / room, room / total); // 1 = perfect fill
-      if (!best || score > best.score) best = { sizes: sizes, score: score, scaled: scaled, total: total, room: room };
-    });
+      return { sizes: sizes, score: Math.min(total / room, room / total), scaled: scaled, total: total, room: room };
+    }
+
+    var tall = innerHeight / innerWidth > 1.3, best = null;
+    if (tall) {
+      // start with one short line per row, then glue neighbours together until text fills width AND height
+      best = evaluate(all[0]);
+      for (var guard = 0; guard < 40 && best.sizes.length > 1; guard++) {
+        var cand = null;
+        for (var i = 0; i < best.sizes.length - 1; i++) {
+          var ns = best.sizes.slice(); ns.splice(i, 2, ns[i] + ns[i + 1]);
+          var e = evaluate(ns);
+          if (!cand || e.score > cand.score) cand = e;
+        }
+        if (best.total <= best.room && cand.score <= best.score) break;
+        if (best.total > best.room || cand.score > best.score) best = cand; else break;
+      }
+    } else {
+      all.forEach(function (sizes) { var e = evaluate(sizes); if (!best || e.score > best.score) best = e; });
+    }
 
     var b = build(best.sizes);
     var k = best.total > best.room ? best.room / best.total : 1;
@@ -108,5 +124,12 @@
   fit();
   window.addEventListener("resize", fit);
   window.addEventListener("orientationchange", fit);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  // the web font can arrive late (phones): measure again whenever it does, otherwise rows stay too narrow
+  if (document.fonts) {
+    if (document.fonts.ready) document.fonts.ready.then(fit);
+    if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", fit);
+    if (document.fonts.load) document.fonts.load("100px Anton", "NISSAN JUKE").then(fit, function () {});
+  }
+  window.addEventListener("load", fit);
+  setTimeout(fit, 600); setTimeout(fit, 2000); setTimeout(fit, 5000);
 })();
