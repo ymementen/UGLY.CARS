@@ -24,3 +24,17 @@ body.fmpage a:hover { background: var(--f); color: var(--b); }
 #list li { display: flex; gap: 1em; padding: 6px 8px; border-top: 1px solid color-mix(in srgb, var(--f) 25%, transparent); font-size: clamp(14px, 2.4vmin, 22px); letter-spacing: .05em; opacity: .55; }
 #list li b { font-weight: 400; min-width: 6.5em; }
 #list li.on { opacity: 1; background: var(--f); color: var(--b); }
+
+/* first screen always fills the phone */
+.fmpage main { min-height: 100vh; min-height: 100dvh; justify-content: space-evenly; padding-bottom: 28px; }
+@media (max-width: 700px) {
+  .freq { font-size: 20px; }
+  .onair { font-size: 18px; }
+  #show { font-size: 21vw; line-height: .9; word-break: keep-all; }
+  .dj { flex-direction: column; gap: 10px; font-size: 28px; }
+  .dj img { width: min(42vw, 24dvh); }
+  .eq { height: 13dvh; }
+  .eq s { width: 5vw; }
+  #now { font-size: 26px; line-height: 1.05; }
+  #ad { font-size: 18px; }
+}
