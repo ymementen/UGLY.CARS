@@ -1,4 +1,5 @@
 body.trafficpage { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: #000; overflow-x: hidden; transition: background 1s; }
+body.trafficpage.live { background: #1a0000; }
 body.trafficpage.evening { background: #05061a; }
 body.trafficpage.night { background: #000; }
 .trafficpage .all { position: fixed; top: 12px; left: var(--pad); z-index: 6; font-size: clamp(14px, 2.2vmin, 22px); letter-spacing: .06em; text-shadow: 0 0 8px #000; }
@@ -55,6 +56,7 @@ body.trafficpage.night { background: #000; }
 
 #report { padding: 0 var(--pad); text-align: center; }
 #l1 { font-size: clamp(18px, 3.4vmin, 36px); letter-spacing: .03em; line-height: 1.05; }
+#src { font-size: clamp(11px, 1.7vmin, 16px); letter-spacing: .06em; color: #777; margin-top: 10px; line-height: 1.2; }
 #l2 { font-size: clamp(14px, 2.4vmin, 24px); letter-spacing: .05em; color: var(--pink); margin-top: 8px; line-height: 1.1; }
 
 #rules { padding: 18px var(--pad) 26px; max-width: 1100px; width: 100%; margin: 0 auto; }

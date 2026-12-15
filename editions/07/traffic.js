@@ -32,19 +32,26 @@
 
   // ---------- the rules ----------
   var RULES = [
-    ['jam',     'MON–FRI 07:00–09:00 and 16:00–18:30', 'RUSH HOUR', 'All six ugly cars, bumper to bumper.'],
+    ['live',    'LIVE, ANY TIME', 'LIVE JAM', 'If the Flemish Traffic Centre reports 1 km or more of queue on the Antwerp or Brussels ring right now, it is a traffic jam, whatever the clock says. The longer the queue, the more ugly cars.'],
+    ['jam',     'MON–FRI 07:00–09:00 and 16:00–18:30', 'RUSH HOUR', 'Bumper to bumper. (If the live feed says the ring is free, it is CALM instead.)'],
     ['calm',    'MON–FRI 05:00–07:00 and 09:00–16:00', 'CALM', 'Three cars cruise by.'],
     ['evening', 'MON–FRI 18:30–23:00', 'EVENING', 'Two cars, headlights on.'],
     ['meet',    'SATURDAY 05:00–23:00', 'CAR MEET', 'Everybody parks and shows off.'],
     ['sunday',  'SUNDAY, ALL DAY', 'NOBODY', 'The road is empty.'],
     ['night',   'MON–SAT 23:00–05:00', 'NIGHT', 'One car, three times as big. Monday Juke, Tuesday Mercedes, Wednesday Tesla, Thursday Berlingo, Friday Peugeot, Saturday Toyota.']
   ];
-  var HEAD = { jam: 'TRAFFIC JAM', calm: 'ALL QUIET', evening: 'LIGHTS ON', meet: 'CAR MEET', sunday: 'NOBODY', night: 'ONE CAR' };
-  var LABEL = { jam: 'rush hour', calm: 'calm', evening: 'evening', meet: 'car meet', sunday: 'nobody', night: 'night' };
+  var HEAD = { live: 'LIVE JAM', jam: 'TRAFFIC JAM', calm: 'ALL QUIET', evening: 'LIGHTS ON', meet: 'CAR MEET', sunday: 'NOBODY', night: 'ONE CAR' };
+  var LABEL = { live: 'live jam', jam: 'rush hour', calm: 'calm', evening: 'evening', meet: 'car meet', sunday: 'nobody', night: 'night' };
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var NIGHTCAR = { 1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5 };
 
   function stateFor(day, m) {
+    if (LIVE && ringKm() >= 1) return 'live';
+    var s = timeState(day, m);
+    if (LIVE && s === 'jam') return 'calm'; // live data says the ring is free
+    return s;
+  }
+  function timeState(day, m) {
     if (day === 0) return 'sunday';
     if (m >= 23 * 60 || m < 5 * 60) return 'night';
     if (day === 6) return 'meet';
@@ -52,6 +59,40 @@
     if (m >= 18.5 * 60) return 'evening';
     return 'calm';
   }
+
+  // ---------- live feed: Flemish Traffic Centre (DATEX II), Bron: AWV ----------
+  var FEED = 'https://www.verkeerscentrum.be/uitwisseling/datex2v3';
+  var LIVE = null; // { ant, bru, at } km of queue, or null when not reachable
+  // rough boxes (Belgian Lambert 72, EPSG:31370) around the two rings
+  var BOX = { ant: [140000, 198000, 168000, 224000], bru: [128000, 152000, 172000, 190000] };
+  function parseFeed(xml) {
+    var doc = new DOMParser().parseFromString(xml, 'text/xml');
+    if (doc.getElementsByTagName('parsererror').length) throw new Error('xml');
+    var recs = doc.getElementsByTagNameNS('*', 'situationRecord'), out = { ant: 0, bru: 0, all: 0 };
+    for (var i = 0; i < recs.length; i++) {
+      var r = recs[i], type = r.getAttribute('xsi:type') || r.getAttribute('type') || '';
+      if (type.indexOf('AbnormalTraffic') < 0) continue;
+      var q = r.getElementsByTagNameNS('*', 'queueLength')[0]; if (!q) continue;
+      var km = parseFloat(q.textContent) / 1000; if (!(km > 0)) continue;
+      out.all += km;
+      var txt = r.textContent, re = /(\d{5,6}(?:\.\d+)?)[\s,]+(\d{5,6}(?:\.\d+)?)/g, mm, hit = {};
+      while ((mm = re.exec(txt))) {
+        var x = +mm[1], y = +mm[2];
+        ['ant', 'bru'].forEach(function (k) { var b = BOX[k]; if (x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) hit[k] = 1; });
+      }
+      if (hit.ant) out.ant += km; if (hit.bru) out.bru += km;
+    }
+    return out;
+  }
+  function loadLive() {
+    var q = new URLSearchParams(location.search), url = q.get('feed') || FEED, ctl = window.AbortController ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
+    fetch(url, ctl ? { signal: ctl.signal } : {}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (t) { var o = parseFeed(t); LIVE = { ant: o.ant, bru: o.bru, at: new Date() }; })
+      .catch(function (e) { LIVE = null; if (window.console) console.log("live feed:", e && e.message); })
+      .then(function () { clearTimeout(to); tick(); });
+  }
+  function ringKm() { return LIVE ? LIVE.ant + LIVE.bru : 0; }
 
   // ---------- the clock of the visitor (or ?day=tue&time=23:40 for testing) ----------
   function now() {
@@ -75,9 +116,11 @@
 
   function build(state, day, m) {
     scene.innerHTML = ''; document.body.className = 'trafficpage ' + state;
-    if (state === 'jam') {
+    if (state === 'jam' || state === 'live') {
       road(LANE_A); road(LANE_B);
+      var per = state === 'live' ? Math.max(3, Math.min(8, 3 + Math.round(ringKm() * 1.2))) : 8;
       [[LANE_A, [0, 1, 2, 3, 4, 5, 3, 1], ''], [LANE_B, [4, 3, 5, 0, 2, 1, 5, 0], 'b']].forEach(function (L) {
+        L[1] = L[1].slice(0, per);
         var lane = document.createElement('div'); lane.className = 'lane ' + L[2]; lane.style.top = inLane(L[0]); lane.style.left = '-2%';
         L[1].forEach(function (k) { lane.appendChild(wrap('', k, true)); }); scene.appendChild(lane);
       });
@@ -113,7 +156,11 @@
   function pick(a, seed) { return a[seed % a.length]; }
   function texts(state, day, m) {
     var seed = Math.floor(m / 10) + day * 7, l1, l2;
-    if (state === 'jam') {
+    if (state === 'live') {
+      var a = LIVE.ant.toFixed(1), b = LIVE.bru.toFixed(1), nn = Math.max(3, Math.min(8, 3 + Math.round(ringKm() * 1.2))) * 2;
+      l1 = 'Right now: Antwerp ring ' + a + ' km of queue, Brussels ring ' + b + ' km. ' + nn + ' ugly cars are stuck.';
+      l2 = pick(['The Berlingo is honking at the Tesla.', 'The Mercedes wants to overtake. It cannot.', 'The Juke has been in this jam since lunch.', 'The Peugeot flames are glowing from boredom.', 'Somebody is eating fries in the Tesla.'], seed);
+    } else if (state === 'jam') {
       var q = (3 + ((Math.floor(m / 5) * 7) % 38) / 10).toFixed(1);
       l1 = 'The ring is stuck. 16 ugly cars, bumper to bumper. Queue: ' + q + ' km.';
       l2 = pick(['The Berlingo is honking at the Tesla.', 'The Mercedes wants to overtake. It cannot.', 'The Juke has been in this jam since lunch.', 'The Peugeot flames are glowing from boredom.', 'Somebody is eating fries in the Tesla.'], seed);
@@ -137,12 +184,18 @@
   }
 
   var cur = '';
+  function srcLine() {
+    if (!LIVE) return 'No live data reachable. These cars follow the clock rules instead.';
+    var d = LIVE.at, hh = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    return 'Live data: Flemish Traffic Centre (Source: AWV), loaded at ' + hh + '. Antwerp ring ' + LIVE.ant.toFixed(1) + ' km, Brussels ring ' + LIVE.bru.toFixed(1) + ' km of queue.';
+  }
   function tick() {
-    var n = now(), st = stateFor(n.day, n.m), key = st + '|' + (st === 'night' ? n.day : '') + '|' + (st === 'calm' || st === 'evening' ? Math.floor(n.m / 60) : '');
+    var n = now(), st = stateFor(n.day, n.m), key = st + '|' + (st === 'night' ? n.day : '') + '|' + (st === 'live' ? Math.round(ringKm()) : '') + '|' + (LIVE ? 'L' : 'x') + '|' + (st === 'calm' || st === 'evening' ? Math.floor(n.m / 60) : '');
     if (key !== cur) { cur = key; build(st, n.day, n.m); }
     var t = texts(st, n.day, n.m);
     document.getElementById('state').textContent = HEAD[st];
     document.getElementById('who').textContent = 'Ugly Cars 07 · ' + DAYS[n.day] + ' · ' + LABEL[st];
+    document.getElementById('src').textContent = srcLine();
     document.getElementById('l1').textContent = t[0]; document.getElementById('l2').textContent = t[1];
     document.querySelectorAll('#rulelist li').forEach(function (li) { li.classList.toggle('on', li.getAttribute('data-s') === st); });
   }
@@ -152,5 +205,5 @@
     var li = document.createElement('li'); li.setAttribute('data-s', r[0]);
     li.innerHTML = '<span><b>' + r[1] + '</b> — ' + r[2] + '. ' + r[3] + '</span>'; ol.appendChild(li);
   });
-  tick(); setInterval(tick, 15000);
+  tick(); loadLive(); setInterval(tick, 15000); setInterval(loadLive, 120000);
 })();
