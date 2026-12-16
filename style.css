@@ -52,7 +52,8 @@ body.poster {
 
 body.overview { padding: var(--pad); }
 #home { position: relative; }
-#home section { display: block; position: absolute; left: 0; right: 0; top: 0; contain: layout style; will-change: transform; }
+#home section, #home h1, #home ol { display: contents; }
+#home .u { position: absolute; left: 0; right: 0; top: 0; transform-origin: 0 0; margin: 0 !important; }
 #home { scroll-snap-type: none; }
 #home { display: block; }
 #home h1, #home p, #home footer { margin: 0; font-weight: 400; }
