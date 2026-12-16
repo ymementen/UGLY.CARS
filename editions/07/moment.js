@@ -7,7 +7,6 @@
     [17, 'dusk', 'DUSK', 'car dusk'],
     [20, 'night', 'NIGHT', 'car night']
   ];
-  var FALLBACK = ['juke.jpg', 'merc-1.jpg', 'tesla.jpg', 'citroen-1.jpg', 'peugeot-1.jpg', 'yaris.jpg'];
   function pad(n) { return ('0' + n).slice(-2); }
   function now() {
     var q = new URLSearchParams(location.search), t = (q.get('time') || '').match(/^(\d{1,2}):(\d{2})$/), d = new Date();
@@ -66,7 +65,7 @@
     load(ph[3]).then(function (list) {
       var key = ph[1] + '|' + slot;
       if (list) show(list[(slot + day * 7) % list.length], key);
-      else show({ src: '../../assets/cars/' + FALLBACK[slot % 6], title: 'One of our own ugly cars (live photos not reachable)', artist: '', lic: '' }, key);
+      else { img.classList.remove('in'); document.getElementById('credit').textContent = 'No car photo reachable right now. Trying again in a minute.'; cur = ''; }
     });
   }
   tick(); setInterval(tick, 1000);
