@@ -148,22 +148,20 @@
       target = reduce ? 0.09 : held ? Math.max(0.3, Math.min(1, 1 - touchY)) : 0.09 + 0.012 * Math.sin(t * 1.3);
       throttle += (target - throttle) * (target > throttle ? 0.2 : 0.12);
     } else {
-      // laptop: exactly as it was. pointer height = throttle, idle with a rev now and then
-      if (!reduce && now - lastInput > 3000) {
-        var burst = Math.pow(Math.max(0, Math.sin(t * 0.4)), 10) * 0.65;
-        target = 0.2 + 0.08 * Math.sin(t * 1.3) + burst;
-      } else if (!reduce) target = Math.max(0.05, Math.min(1, 1 - touchY));
-      throttle += (target - throttle) * 0.06;
+      // laptop: the engine idles calmly (car stays readable); the mouse height is the throttle while you move it
+      var moving = now - lastInput < 900;
+      target = reduce ? 0.09 : moving ? Math.max(0.05, Math.min(1, 1 - touchY)) : 0.09 + 0.012 * Math.sin(t * 1.3);
+      throttle += (target - throttle) * (target > throttle ? 0.2 : 0.1);
     }
     var rev = reduce ? 0 : throttle;
-    var speed = phone ? 0.1 + rev * 3.4 : 0.4 + rev * 3.2;
+    var speed = 0.1 + rev * 3.4;
     driveAcc += dt * speed;                                     // the road only moves as fast as you rev, no jumps                                // how fast the road goes by
     var freq = 5 + rev * 32;                                    // engine vibration
     var n = letters.length;
 
     letters.forEach(function (L) {
-      var drive = phone ? driveAcc : t * speed;
-      var amp = L.phone ? 0.15 + 0.85 * Math.min(1, rev * 1.6) : 1;              // the photos hardly move at idle
+      var drive = driveAcc;
+      var amp = 0.15 + 0.85 * Math.min(1, rev * 1.6);              // the photos hardly move at idle
       L.image.setAttribute("x", L.baseX + Math.sin(drive + L.phase) * L.ampX * amp);
       L.image.setAttribute("y", L.baseY + Math.cos(drive * 0.7 + L.phase) * L.ampY * amp);
 
