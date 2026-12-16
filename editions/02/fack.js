@@ -57,18 +57,18 @@
 
   // ---------- state ----------
   var imgs = [], pal = null, letters = [], svg = null, glow = null;
-  var driveAcc = 0, lastNow = 0;
-  var throttle = 0.2, target = 0.2, pedal = 0, pedalDown = false, pedalEl = document.getElementById("pedal");
+  var driveAcc = 0, lastNow = 0, glowFilter = "";
+  var lastBlur = -1, throttle = 0.2, target = 0.2, pedal = 0, pedalDown = false, pedalEl = document.getElementById("pedal");
 
   function build() {
     var footH = readout.offsetHeight;
-    var W = innerWidth, H = Math.max(200, innerHeight - footH);
-    stage.style.height = H + "px";
+    if (pedalEl && getComputedStyle(pedalEl).position !== "fixed") { var pcs = getComputedStyle(pedalEl); footH += pedalEl.offsetHeight + parseFloat(pcs.marginTop) + parseFloat(pcs.marginBottom); }
+    var W = Math.max(200, stage.clientWidth || innerWidth), H = Math.max(200, stage.clientHeight || innerHeight - footH);
     stage.innerHTML = "";
-    svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H });
+    svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", height: "100%", preserveAspectRatio: "xMidYMid meet" });
     stage.appendChild(svg);
     var defs = el("defs", {}, svg);
-    glow = el("g", {}, svg);
+    glow = el("g", { "stroke-width": 4 }, svg);
     letters = [];
 
     var words = splitText(PLATE, imgs.length);
@@ -120,7 +120,7 @@
         var tClip = el("text", { "font-size": 100, "font-family": FONT }, clip);
         tClip.textContent = word[i];
         var image = el("image", { href: PHOTOS[wi], width: iw, height: ih, preserveAspectRatio: "none", "clip-path": "url(#" + id + ")" }, svg);
-        var tLine = el("text", { "font-size": 100, "font-family": FONT, fill: "none", "stroke-width": 5, "vector-effect": "non-scaling-stroke", "stroke-linejoin": "round" }, glow);
+        var tLine = el("text", { "font-size": 100, "font-family": FONT, fill: "none", "vector-effect": "non-scaling-stroke", "stroke-linejoin": "round" }, glow);
         tLine.textContent = word[i];
         letters.push({
           ch: word[i], idx: idx, cell: cell, m: m, sx: sx, sy: sy, g: g,
@@ -147,9 +147,9 @@
     throttle += (target - throttle) * (target > throttle ? 0.2 : 0.12);
     updateAudio(throttle, pedal);
     if (pedalEl) {
-      pedalEl.style.transform = "perspective(420px) rotateX(" + (pedal * 30).toFixed(1) + "deg)";
+      pedalEl.style.setProperty("--p", pedal.toFixed(3));
       pedalEl.style.borderColor = mix(GREEN, PINK, pedal);
-      pedalEl.style.boxShadow = "0 0 " + (pedal * 28).toFixed(0) + "px " + mix(GREEN, PINK, pedal);
+      if (!isTall) pedalEl.style.boxShadow = "0 0 " + Math.round(pedal * 14) * 2 + "px " + mix(GREEN, PINK, pedal);
     }
     var rev = reduce ? 0 : throttle;
     var speed = 0.1 + rev * 3.4;
@@ -178,7 +178,10 @@
       L.tLine.setAttribute("stroke", mix(pal.accentHex, REDLINE, hot));
       L.tLine.setAttribute("stroke-opacity", 0.6 + 0.4 * (0.3 + 0.7 * fire));
     });
-    glow.style.filter = "drop-shadow(0 0 " + (4 + rev * 22) + "px " + mix(pal.accentHex, REDLINE, Math.min(1, rev * 1.2)) + ")";
+    if (!isTall) {
+      var blur = 4 + Math.round(rev * 11) * 2;
+      if (blur !== lastBlur) { lastBlur = blur; glow.style.filter = "drop-shadow(0 0 " + blur + "px " + mix(pal.accentHex, REDLINE, Math.min(1, rev * 1.2)) + ")"; }
+    } else if (glow.style.filter) glow.style.filter = "none";
   }
   function loop(now) { draw(now); requestAnimationFrame(loop); }   // one single animation loop
 
@@ -194,38 +197,67 @@
 
   // ---------- sound: a V12 made of oscillators, driven by the same throttle as the letters ----------
   var audio = null, soundOn = true, lastPedal = 0, sndEl = document.getElementById("snd");
+  // one engine cycle (two crankshaft turns of a four stroke V12 = 12 firings) built from damped exhaust pulses,
+  // looped and pitched with playbackRate. Three or four loops at different rpm are crossfaded, so the
+  // sound stays an engine from idle to redline instead of one buzzing tone.
+  var BASES = [800, 2000, 3800, 6200];
+  function makeLoop(ctx, rpm) {
+    var sr = ctx.sampleRate, len = Math.round(sr * 120 / rpm), buf = ctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
+    var F = [62, 118, 205, 330], TAU = [0.022, 0.014, 0.008, 0.004], AM = [1, 0.8, 0.55, 0.3];
+    for (var k = 0; k < 12; k++) {
+      var t0 = Math.round(k * len / 12 + (Math.random() - 0.5) * len / 12 * 0.06), amp = 0.8 + Math.random() * 0.4;
+      for (var n = 0; n < Math.min(len, Math.round(sr * 0.08)); n++) {
+        var t = n / sr, v = 0;
+        for (var j = 0; j < 4; j++) v += AM[j] * Math.exp(-t / TAU[j]) * Math.sin(2 * Math.PI * F[j] * t);
+        v += (Math.random() * 2 - 1) * Math.exp(-t / 0.0018) * 0.9;     // the crack of the exhaust valve
+        d[(t0 + n) % len] += v * amp;                                   // the tail wraps round: the loop is seamless
+      }
+    }
+    var mean = 0, peak = 0, i;
+    for (i = 0; i < len; i++) mean += d[i]; mean /= len;
+    for (i = 0; i < len; i++) { d[i] -= mean; peak = Math.max(peak, Math.abs(d[i])); }
+    for (i = 0; i < len; i++) d[i] /= peak;
+    return buf;
+  }
   function startAudio() {
     if (audio) { if (audio.ctx.state === "suspended") audio.ctx.resume(); return; }
     var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     var ctx = new AC(), A = { ctx: ctx };
     A.master = ctx.createGain(); A.master.gain.value = soundOn ? 0.9 : 0;
     var comp = ctx.createDynamicsCompressor(); A.master.connect(comp); comp.connect(ctx.destination);
-    function osc(type) { var o = ctx.createOscillator(); o.type = type; o.start(); return o; }
-    A.o1 = osc("sawtooth"); A.o2 = osc("square"); A.o3 = osc("sawtooth");
-    var mixer = ctx.createGain(); mixer.gain.value = 0.35;
-    var g2 = ctx.createGain(); g2.gain.value = 0.6;
-    A.o1.connect(mixer); A.o2.connect(g2); g2.connect(mixer); A.o3.connect(mixer);
+    var sum = ctx.createGain(); sum.gain.value = 0.5;
+    A.layers = BASES.map(function (base) {
+      var src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = makeLoop(ctx, base); src.loop = true; g.gain.value = 0; src.connect(g); g.connect(sum); src.start();
+      return { base: base, src: src, g: g };
+    });
     var shaper = ctx.createWaveShaper(), curve = new Float32Array(1024);
-    for (var i = 0; i < 1024; i++) { var x = i / 512 - 1; curve[i] = Math.tanh(x * 6); }
+    for (var i = 0; i < 1024; i++) { var x = i / 512 - 1; curve[i] = Math.tanh(x * 2.2); }
     shaper.curve = curve;
-    A.lp = ctx.createBiquadFilter(); A.lp.type = "lowpass"; A.lp.Q.value = 3;
-    A.eng = ctx.createGain(); A.eng.gain.value = 0.2;
-    mixer.connect(shaper); shaper.connect(A.lp); A.lp.connect(A.eng); A.eng.connect(A.master);
-    // the idle is lumpy: a slow tremolo that smooths out when you rev
-    A.lfo = osc("sine"); A.lfoDepth = ctx.createGain(); A.lfo.connect(A.lfoDepth); A.lfoDepth.connect(A.eng.gain);
-    // turbo whistle
-    A.turbo = osc("sine"); A.turboGain = ctx.createGain(); A.turboGain.gain.value = 0; A.turbo.connect(A.turboGain); A.turboGain.connect(A.master);
-    // noise for the blow-off valve
-    var len = ctx.sampleRate, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
-    for (var k = 0; k < len; k++) d[k] = Math.random() * 2 - 1;
+    var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 38;
+    A.lp = ctx.createBiquadFilter(); A.lp.type = "lowpass"; A.lp.Q.value = 0.7;
+    A.eng = ctx.createGain(); A.eng.gain.value = 0.3;
+    sum.connect(shaper); shaper.connect(hp); hp.connect(A.lp); A.lp.connect(A.eng); A.eng.connect(A.master);
+    // noise: the intake roar when you floor it, and the blow-off valve
+    var len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), dd = buf.getChannelData(0), last = 0;
+    for (var k = 0; k < len; k++) { last = (last + 0.04 * (Math.random() * 2 - 1)) / 1.04; dd[k] = last * 8; }   // brown noise
     A.noise = buf;
+    var white = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), wd = white.getChannelData(0);
+    for (var m = 0; m < wd.length; m++) wd[m] = Math.random() * 2 - 1;
+    A.white = white;
+    var rs = ctx.createBufferSource(); rs.buffer = buf; rs.loop = true; rs.start();
+    var rbp = ctx.createBiquadFilter(); rbp.type = "bandpass"; rbp.frequency.value = 500; rbp.Q.value = 0.6;
+    A.roar = ctx.createGain(); A.roar.gain.value = 0; rs.connect(rbp); rbp.connect(A.roar); A.roar.connect(A.master);
+    // turbo whistle, quiet
+    A.turbo = ctx.createOscillator(); A.turbo.type = "sine"; A.turbo.start(); A.turboGain = ctx.createGain(); A.turboGain.gain.value = 0;
+    A.turbo.connect(A.turboGain); A.turboGain.connect(A.master);
     audio = A;
     if (ctx.state === "suspended") ctx.resume();
   }
   function blowoff() {
     if (!audio || !soundOn) return;
     var c = audio.ctx, n = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain(), now = c.currentTime;
-    n.buffer = audio.noise; bp.type = "bandpass"; bp.frequency.value = 2600; bp.Q.value = 0.9;
+    n.buffer = audio.white; bp.type = "bandpass"; bp.frequency.value = 2600; bp.Q.value = 0.9;
     g.gain.setValueAtTime(0.45, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
     n.connect(bp); bp.connect(g); g.connect(audio.master); n.start(now); n.stop(now + 0.5);
   }
@@ -233,16 +265,20 @@
     if (p < lastPedal - 0.02 && lastPedal > 0.7 && p < 0.7) blowoff();   // lift off after a hard rev: pssh
     lastPedal = p;
     if (!audio) return;
-    var c = audio.ctx, now = c.currentTime, f = 34 + rev * 125;
-    audio.o1.frequency.setTargetAtTime(f, now, 0.05);
-    audio.o2.frequency.setTargetAtTime(f * 0.5, now, 0.05);
-    audio.o3.frequency.setTargetAtTime(f * 1.007, now, 0.05);
-    audio.lp.frequency.setTargetAtTime(260 + rev * rev * 3200 + rev * 500, now, 0.05);
-    audio.eng.gain.setTargetAtTime(0.16 + rev * 0.4, now, 0.06);
-    audio.lfo.frequency.setTargetAtTime(7 + rev * 14, now, 0.1);
-    audio.lfoDepth.gain.setTargetAtTime(0.07 * (1 - rev), now, 0.1);
-    audio.turbo.frequency.setTargetAtTime(1300 + rev * 3600, now, 0.08);
-    audio.turboGain.gain.setTargetAtTime(Math.max(0, rev - 0.45) * 0.07, now, 0.08);
+    var c = audio.ctx, now = c.currentTime;
+    var rpm = 750 + Math.max(0, rev - 0.09) / 0.91 * 5750;               // idle 750 rpm, redline 6500
+    var tot = 0, w = audio.layers.map(function (L) {
+      var x = Math.max(0, 1 - Math.abs(Math.log(rpm / L.base)) / Math.log(2.1)); tot += x * x; return x;
+    });
+    audio.layers.forEach(function (L, i) {
+      L.src.playbackRate.setTargetAtTime(rpm / L.base, now, 0.04);
+      L.g.gain.setTargetAtTime(tot ? w[i] / Math.sqrt(tot) : 0, now, 0.05);
+    });
+    audio.lp.frequency.setTargetAtTime(700 + rev * 5200, now, 0.06);
+    audio.eng.gain.setTargetAtTime(0.28 + rev * 0.45, now, 0.06);
+    audio.roar.gain.setTargetAtTime(rev * rev * 0.22, now, 0.08);
+    audio.turbo.frequency.setTargetAtTime(1500 + rev * 3200, now, 0.08);
+    audio.turboGain.gain.setTargetAtTime(Math.max(0, rev - 0.55) * 0.035, now, 0.08);
   }
   function setSound(on) {
     soundOn = on;
@@ -274,7 +310,12 @@
 
     build();
     requestAnimationFrame(loop);
-    addEventListener("resize", function () { build(); });
+    var bw = innerWidth, bh = innerHeight;
+    addEventListener("resize", function () {
+      if (innerWidth === bw && Math.abs(innerHeight - bh) < 160) return;   // the phone address bar sliding in and out
+      bw = innerWidth; bh = innerHeight; build();
+    });
+    addEventListener("orientationchange", function () { setTimeout(function () { bw = innerWidth; bh = innerHeight; build(); }, 250); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { build(); });
   });
 })();
