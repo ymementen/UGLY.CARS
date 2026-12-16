@@ -35,8 +35,8 @@
   var live = [], busy = false, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var cur = { hero: 1, list: 1 }, tgt = { hero: 1, list: 1 }, running = false;
   // targets follow the scroll position; the letters ease towards them so it feels smooth
-  function targets() {
-    var vh = innerHeight, y = scrollY, menu = main.querySelector(".menu");
+  function targets(yy) {
+    var vh = innerHeight, y = yy == null ? scrollY : yy, menu = main.querySelector(".menu");
     var span = Math.max(vh, menu.offsetHeight);
     var q = Math.min(1, Math.max(0, (y + vh - menu.offsetTop) / span));
     tgt.hero = still ? 1 : 1 + (innerWidth < 700 ? 0.45 : 0.6) * Math.min(3, Math.max(0, y / vh));
@@ -60,12 +60,28 @@
   }
   function react() { targets(); if (!running) { running = true; requestAnimationFrame(loop); } }
   addEventListener("scroll", react, { passive: true });
-  function fit() {
+  var lastScroll = 0, KEY = "ugly-home-y";
+  function save() { try { sessionStorage.setItem(KEY, String(scrollY)); } catch (e) {} }
+  addEventListener("scroll", function () { lastScroll = Date.now(); save(); }, { passive: true });
+  addEventListener("pagehide", save);
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  // fit() resets row heights to measure them, which makes the page shorter for a moment and the browser then
+  // throws the scroll position to the top. So: freeze the height, measure, put the scroll position back.
+  function fit(force) {
+    var y = scrollY, keep = main.offsetHeight;
+    if (force !== true && Date.now() - lastScroll < 300) { setTimeout(fit, 320); return; }
+    main.style.minHeight = keep + "px";
     live = [];
     Array.prototype.forEach.call(main.querySelectorAll("section"), fitSection);
-    main.classList.add("ready"); targets(); cur.hero = tgt.hero; cur.list = tgt.list; paint();
+    main.classList.add("ready"); targets(y); cur.hero = tgt.hero; cur.list = tgt.list; paint();
+    main.style.minHeight = "";
+    if (Math.abs(scrollY - y) > 1) scrollTo(0, y);
   }
-  fit();
+  function restore() {
+    var y = 0; try { y = parseFloat(sessionStorage.getItem(KEY)) || 0; } catch (e) {}
+    if (y > 0) { targets(y); cur.hero = tgt.hero; cur.list = tgt.list; paint(); scrollTo(0, y); }
+  }
+  fit(true); restore();
   var lastW = innerWidth; addEventListener("resize", function () { if (innerWidth !== lastW) { lastW = innerWidth; fit(); } }); addEventListener("orientationchange", fit);
   addEventListener("load", fit);
   if (document.fonts) {
