@@ -8,7 +8,6 @@ body.daypage { background: #000; color: #fff; overflow-x: hidden; }
 .bgl img { object-fit: cover; filter: blur(28px) brightness(.7); transform: scale(1.15); }
 .fgl img { object-fit: contain; }
 
-.daypage .all { position: fixed; top: 12px; left: var(--pad); z-index: 5; font-size: clamp(14px, 2.2vmin, 22px); letter-spacing: .06em; text-shadow: 0 0 8px #000; }
 
 #clock {
   position: fixed; z-index: 4; left: var(--pad); top: 50%; transform: translateY(-62%);

@@ -52,24 +52,50 @@
     return out.filter(Boolean);
   }
 
+  // outlines of the letters of the plate (Anton, font units, y up): phones draw them as CSS masks, which a phone can animate smoothly
+  var GLYPH = {"upm": 2048, "g": {"F": "M78 0V1760H782V1417H432V1137H764V798H432V0Z", "A": "M30 0 200 1760H797L964 0H631L606 284H394L372 0ZM419 565H579L502 1460H486Z", "C": "M488 -16Q297 -16 180.5 103.0Q64 222 64 436V1248Q64 1504 165.5 1640.0Q267 1776 496 1776Q621 1776 718.5 1730.0Q816 1684 872.0 1592.5Q928 1501 928 1362V1058H578V1318Q578 1397 558.0 1424.5Q538 1452 496 1452Q447 1452 430.0 1416.5Q413 1381 413 1322V441Q413 368 434.5 338.0Q456 308 496 308Q541 308 559.5 345.0Q578 382 578 441V758H932V425Q932 193 815.0 88.5Q698 -16 488 -16Z", "K": "M78 0V1760H426V1055L590 1760H944L747 954L985 0H620L428 852V0Z", "O": "M498 -16Q287 -16 175.5 111.5Q64 239 64 480V1316Q64 1542 174.5 1659.0Q285 1776 498 1776Q711 1776 821.5 1659.0Q932 1542 932 1316V480Q932 239 820.5 111.5Q709 -16 498 -16ZM501 308Q581 308 581 463V1322Q581 1452 503 1452Q415 1452 415 1319V461Q415 379 435.0 343.5Q455 308 501 308Z"}};
   var isTall = false;
   function phoneMode() { return isTall; }
 
   // ---------- state ----------
   var imgs = [], pal = null, letters = [], svg = null, glow = null;
   var driveAcc = 0, lastNow = 0, glowFilter = "";
-  var lastBlur = -1, throttle = 0.2, target = 0.2, pedal = 0, pedalDown = false, pedalEl = document.getElementById("pedal");
+  var lastBlur = -1, throttle = 0.2, target = 0.2, pedal = 0, pedalDown = false, pedalEl = document.getElementById("pedal"), holdEl = document.querySelector("#pedal .hold");
+
+  var scene = null, sceneW = 0, sceneH = 0;
+  function fitScene() {   // the picture is built for one size; if the screen height changes a bit (address bar) it just scales
+    if (!scene) return;
+    var k = Math.min(stage.clientWidth / sceneW, stage.clientHeight / sceneH);
+    scene.style.transform = "translate(-50%,-50%) scale(" + k + ")";
+  }
+  // phone: one letter = a div with a CSS mask in the shape of the letter, holding the photo. moving the photo
+  // is a plain transform, which the phone does on its graphics chip, so it stays smooth.
+  function htmlLetter(ch, idx, cell, m, sx, sy, g, src, iw, ih, baseX, baseY, ampX, ampY, phase) {
+    var k = 100 / GLYPH.upm, d = GLYPH.g[ch];
+    var tf = "translate(" + cell.w / 2 + "," + cell.h / 2 + ") scale(" + sx + "," + sy + ") translate(" + (-(m.r - m.l) / 2) + "," + (-(m.d - m.a) / 2) + ") scale(" + k + "," + (-k) + ")";
+    var mask = "url(\"data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='" + cell.w + "' height='" + cell.h + "' viewBox='0 0 " + cell.w + " " + cell.h + "'><path fill='#000' transform='" + tf + "' d='" + d + "'/></svg>") + "\")";
+    var wrap = document.createElement("div"); wrap.className = "L";
+    wrap.style.cssText = "left:" + cell.x + "px;top:" + cell.y + "px;width:" + cell.w + "px;height:" + cell.h + "px";
+    var ph = document.createElement("div"); ph.className = "ph";
+    ph.style.webkitMaskImage = mask; ph.style.maskImage = mask;
+    var img = document.createElement("img"); img.src = src; img.alt = ""; img.draggable = false;
+    img.style.cssText = "left:" + (baseX - cell.x) + "px;top:" + (baseY - cell.y) + "px;width:" + iw + "px;height:" + ih + "px";
+    ph.appendChild(img); wrap.appendChild(ph);
+    var ol = document.createElementNS(NS, "svg"); ol.setAttribute("class", "ol"); ol.setAttribute("viewBox", "0 0 " + cell.w + " " + cell.h);
+    var line = document.createElementNS(NS, "path"); line.setAttribute("d", d); line.setAttribute("transform", tf); line.setAttribute("class", "g");
+    var hot = document.createElementNS(NS, "path"); hot.setAttribute("d", d); hot.setAttribute("transform", tf); hot.setAttribute("class", "p");
+    ol.appendChild(line); ol.appendChild(hot); wrap.appendChild(ol);
+    scene.appendChild(wrap);
+    return { html: true, idx: idx, wrap: wrap, img: img, hot: hot, phase: phase, ampX: ampX, ampY: ampY };
+  }
 
   function build() {
     var footH = readout.offsetHeight;
     if (pedalEl && getComputedStyle(pedalEl).position !== "fixed") { var pcs = getComputedStyle(pedalEl); footH += pedalEl.offsetHeight + parseFloat(pcs.marginTop) + parseFloat(pcs.marginBottom); }
     var W = Math.max(200, stage.clientWidth || innerWidth), H = Math.max(200, stage.clientHeight || innerHeight - footH);
     stage.innerHTML = "";
-    svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", height: "100%", preserveAspectRatio: "xMidYMid meet" });
-    stage.appendChild(svg);
-    var defs = el("defs", {}, svg);
-    glow = el("g", { "stroke-width": 4 }, svg);
-    letters = [];
+    letters = []; scene = null; svg = null; glow = null;
+    var defs = null;
 
     var words = splitText(PLATE, imgs.length);
     var ratios = imgs.map(function (i) { return i.naturalWidth / i.naturalHeight; });
@@ -97,6 +123,15 @@
       pick = { row: false, boxes: ratios.map(function () { return { w: bw, h: bh }; }), usedW: bw, usedH: bh * ratios.length + gap * (ratios.length - 1) };
     }
 
+    if (tall) {
+      scene = document.createElement("div"); scene.className = "scene"; scene.style.width = W + "px"; scene.style.height = H + "px";
+      stage.appendChild(scene); sceneW = W; sceneH = H; fitScene();
+    } else {
+      svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", height: "100%", preserveAspectRatio: "xMidYMid meet" });
+      stage.appendChild(svg);
+      defs = el("defs", {}, svg);
+      glow = el("g", { "stroke-width": 4 }, svg);
+    }
     var x = (W - pick.usedW) / 2, y = (H - pick.usedH) / 2;
     var idx = 0;
     words.forEach(function (word, wi) {
@@ -115,6 +150,10 @@
         var m = ink(word[i]);
         var cw = cell.w - 2 * g, ch = cell.h - 2 * g;
         var sx = cw / (m.l + m.r), sy = ch / (m.a + m.d);
+        if (tall) {
+          letters.push(htmlLetter(word[i], idx, cell, m, sx, sy, g, PHOTOS[wi], iw, ih, baseX, baseY, Math.abs(iw - box.w) / 2 * 0.9, Math.abs(ih - box.h) / 2 * 0.9, wi * 2 + idx * 0.3));
+          idx++; continue;
+        }
         var id = "c" + idx;
         var clip = el("clipPath", { id: id }, defs);
         var tClip = el("text", { "font-size": 100, "font-family": FONT }, clip);
@@ -146,6 +185,8 @@
     target = reduce ? 0.09 : 0.09 + 0.012 * Math.sin(t * 1.3) + pedal * 0.91;
     throttle += (target - throttle) * (target > throttle ? 0.2 : 0.12);
     updateAudio(throttle, pedal);
+    var hint = !soundOn || (audio && audio.ctx.state === "running") ? "Hold" : "Tap, then hold";
+    if (holdEl && holdEl.textContent !== hint) holdEl.textContent = hint;
     if (pedalEl) {
       pedalEl.style.setProperty("--p", pedal.toFixed(3));
       pedalEl.style.borderColor = mix(GREEN, PINK, pedal);
@@ -159,6 +200,14 @@
 
     letters.forEach(function (L) {
       var drive = driveAcc;
+      if (L.html) {   // phone: transforms and opacity only
+        var ampH = 0.15 + 0.85 * Math.min(1, rev * 1.6), shakeH = rev * rev * Math.min(innerWidth, innerHeight) * 0.011;
+        L.img.style.transform = "translate3d(" + (Math.sin(drive + L.phase) * L.ampX * ampH).toFixed(1) + "px," + (Math.cos(drive * 0.7 + L.phase) * L.ampY * ampH).toFixed(1) + "px,0)";
+        L.wrap.style.transform = "translate3d(" + (Math.sin(t * freq + L.idx * 1.7) * shakeH).toFixed(1) + "px," + (Math.cos(t * freq * 1.3 + L.idx) * shakeH).toFixed(1) + "px,0)";
+        var fireH = Math.max(0, Math.sin(t * (3 + rev * 24) - (V12[L.idx % 12] - 1) / 12 * Math.PI * 2));
+        L.hot.style.opacity = (Math.min(1, rev * 1.1) * (0.35 + 0.65 * fireH)).toFixed(2);
+        return;
+      }
       var amp = 0.15 + 0.85 * Math.min(1, rev * 1.6);              // the photos hardly move at idle
       L.image.setAttribute("x", L.baseX + Math.sin(drive + L.phase) * L.ampX * amp);
       L.image.setAttribute("y", L.baseY + Math.cos(drive * 0.7 + L.phase) * L.ampY * amp);
@@ -178,10 +227,10 @@
       L.tLine.setAttribute("stroke", mix(pal.accentHex, REDLINE, hot));
       L.tLine.setAttribute("stroke-opacity", 0.6 + 0.4 * (0.3 + 0.7 * fire));
     });
-    if (!isTall) {
+    if (glow && !isTall) {
       var blur = 4 + Math.round(rev * 11) * 2;
       if (blur !== lastBlur) { lastBlur = blur; glow.style.filter = "drop-shadow(0 0 " + blur + "px " + mix(pal.accentHex, REDLINE, Math.min(1, rev * 1.2)) + ")"; }
-    } else if (glow.style.filter) glow.style.filter = "none";
+    } else if (glow && glow.style.filter) glow.style.filter = "none";
   }
   function loop(now) { draw(now); requestAnimationFrame(loop); }   // one single animation loop
 
@@ -219,7 +268,26 @@
     for (i = 0; i < len; i++) d[i] /= peak;
     return buf;
   }
+  // iPhone: sound only starts after a touch END or a click (not on touch start), and the silent switch mutes web audio
+  // unless the page plays "media". A silent looping clip and audioSession ask for that.
+  var silent = null;
+  function wake() {
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+    try {
+      if (!silent) {
+        var n = 8000, b = new ArrayBuffer(44 + n), v = new DataView(b), w = function (o, t) { for (var i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+        w(0, "RIFF"); v.setUint32(4, 36 + n, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+        v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, "data"); v.setUint32(40, n, true);
+        for (var i = 0; i < n; i++) v.setUint8(44 + i, 128);
+        silent = new Audio(URL.createObjectURL(new Blob([b], { type: "audio/wav" }))); silent.loop = true;
+      }
+      var p = silent.play(); if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+    if (audio && audio.ctx.state !== "running") audio.ctx.resume();
+  }
+  ["touchend", "click", "pointerup", "keydown", "mouseup"].forEach(function (n) { addEventListener(n, wake, true); });
   function startAudio() {
+    wake();
     if (audio) { if (audio.ctx.state === "suspended") audio.ctx.resume(); return; }
     var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     var ctx = new AC(), A = { ctx: ctx };

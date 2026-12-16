@@ -134,3 +134,6 @@ body.fackpage {
 
 html:has(body.overview), body.overview { overflow-anchor: none; overscroll-behavior-y: none; }
 #home .t, #home .in { backface-visibility: hidden; }
+
+/* "All cars": the same spot, size and look on every page */
+.all { position: fixed; top: max(12px, env(safe-area-inset-top)); left: var(--pad); z-index: 50; padding: .15em .5em; font-size: clamp(14px, 2.2vmin, 22px); line-height: 1.2; letter-spacing: .06em; color: var(--green); background: rgba(0,0,0,.55); }

@@ -1,6 +1,5 @@
 /* the higher the chance, the uglier the page. five steps, set by forecast.js in data-ugly */
 body.fcpage { --k: .5; min-height: 100vh; min-height: 100dvh; background: #050505; color: #00ff1a; overflow-x: hidden; transition: background .6s; }
-.fcpage .all { position: absolute; top: 12px; left: var(--pad); font-size: clamp(14px, 2.2vmin, 22px); letter-spacing: .06em; color: inherit; z-index: 2; }
 .fcpage main { position: relative; text-align: center; padding: 52px var(--pad) 20px; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: space-evenly; gap: 6px; }
 .kick { letter-spacing: .2em; font-size: clamp(16px, 3vmin, 30px); }
 .ask { font-size: clamp(20px, 4.2vmin, 44px); letter-spacing: .05em; }

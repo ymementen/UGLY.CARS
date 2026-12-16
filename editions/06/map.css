@@ -18,7 +18,6 @@ body.mappage { height: 100vh; height: 100dvh; overflow: hidden; background: #000
 .pin .lab { fill: #fff; font-size: 15px; letter-spacing: .08em; text-anchor: middle; paint-order: stroke; stroke: #000; stroke-width: 4px; }
 .pin:hover .ring, .pin.sel .ring { stroke: var(--green); }
 
-.mappage .all { position: fixed; top: 12px; left: var(--pad); z-index: 6; font-size: clamp(14px, 2.2vmin, 22px); letter-spacing: .06em; text-shadow: 0 0 8px #000; }
 #title { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 5; text-align: center; font-size: clamp(16px, 3vmin, 30px); line-height: 1; letter-spacing: .06em; pointer-events: none; text-shadow: 0 0 10px #000; }
 #title span { color: var(--pink); font-size: .8em; }
 #zoom { position: fixed; right: var(--pad); top: 50%; transform: translateY(-50%); z-index: 5; display: flex; flex-direction: column; gap: 6px; }
