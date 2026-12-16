@@ -3,20 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Day cars, night car - Ugly Cars 07</title>
+  <title>Ugly Car Forecast - Ugly Cars 07</title>
   <link rel="stylesheet" href="../../style.css">
-  <link rel="stylesheet" href="moment.css?v=4">
+  <link rel="stylesheet" href="forecast.css?v=2">
 </head>
-<body class="momentpage day">
-  <div id="sky"><i></i></div>
+<body class="fcpage">
   <a class="all" href="../../index.html">All cars</a>
   <main>
-    <p class="top"><span id="phase"></span> &middot; <span id="clock"></span></p>
-    <h1 id="title"></h1>
-    <p class="rule">Light (07:00 to 19:00): all the cars are out. Dark: only one, three times bigger.</p>
-    <div id="cars"></div>
-    <p class="next">New cars in <b id="count"></b></p>
+    <p class="kick">UGLY CAR FORECAST</p>
+    <p class="ask">Chance you see an ugly car right now</p>
+    <p class="big"><span id="pct">0</span><small>%</small></p>
+    <p id="verdict"></p>
+    <div id="chart" aria-hidden="true"></div>
+    <div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+    <p id="why"></p>
+    <p id="spot"></p>
   </main>
-  <script src="moment.js?v=4"></script>
+  <section id="rules">
+    <h2>The rules</h2>
+    <ol id="rulelist"></ol>
+  </section>
+  <script src="forecast.js?v=2"></script>
 </body>
 </html>
