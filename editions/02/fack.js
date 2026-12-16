@@ -52,10 +52,13 @@
     return out.filter(Boolean);
   }
 
+  var isTall = false;
+  function phoneMode() { return isTall; }
+
   // ---------- state ----------
   var imgs = [], pal = null, letters = [], svg = null, glow = null;
   var driveAcc = 0, lastNow = 0, pressed = false, touchY = 0.5;
-  var throttle = 0.09, target = 0.09, lastInput = -1e9;
+  var throttle = 0.2, target = 0.2, lastInput = -1e9;
 
   function build() {
     var footH = readout.offsetHeight;
@@ -88,7 +91,7 @@
     }
     var a = arrange(true), b = arrange(false), pick = a.score >= b.score ? a : b;
     // tall phone screen: every word becomes one wide row of letters, rows stacked, so the letters fill the screen
-    var tall = H > W * 1.15;
+    var tall = H > W * 1.15; isTall = tall;
     if (tall) {
       var bw = W * 0.985, bh = (H * 0.975 - gap * (ratios.length - 1)) / ratios.length;
       pick = { row: false, boxes: ratios.map(function () { return { w: bw, h: bh }; }), usedW: bw, usedH: bh * ratios.length + gap * (ratios.length - 1) };
@@ -99,10 +102,10 @@
     words.forEach(function (word, wi) {
       var box = pick.boxes[wi], bx = pick.row ? x : (W - box.w) / 2, by = pick.row ? (H - box.h) / 2 : y;
       var stack = !tall && imgs[wi].naturalWidth < imgs[wi].naturalHeight;
-      var n = word.length, g = Math.min(box.w, box.h) * 0.006;
+      var n = word.length, g = Math.min(box.w, box.h) * (tall ? 0.006 : 0.025);
       // the photo is drawn bigger than the word so it can drive past behind the letters
       var nw = imgs[wi].naturalWidth, nh = imgs[wi].naturalHeight;
-      var scale = Math.max(box.w / nw, box.h / nh) * 1.2;
+      var scale = Math.max(box.w / nw, box.h / nh) * (tall ? 1.2 : 1.35);
       var iw = nw * scale, ih = nh * scale;
       var baseX = bx + (box.w - iw) / 2, baseY = by + (box.h - ih) / 2;
 
@@ -124,7 +127,7 @@
           cxi: (m.r - m.l) / 2, cyi: (m.d - m.a) / 2,
           image: image, tClip: tClip, tLine: tLine,
           baseX: baseX, baseY: baseY, ampX: Math.abs(iw - box.w) / 2 * 0.9, ampY: Math.abs(ih - box.h) / 2 * 0.9,
-          phase: wi * 2 + idx * 0.3
+          phase: tall ? wi * 2 + idx * 0.3 : idx * 0.9 + wi * 2, phone: tall
         });
         idx++;
       }
@@ -139,18 +142,28 @@
     var t = now / 1000;
     var dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 0.016; lastNow = now;
     // you are the throttle: finger down = revving (higher on the screen = harder), finger up = idle again
-    var held = pressed || now - lastInput < 400;
-    target = reduce ? 0.09 : held ? Math.max(0.3, Math.min(1, 1 - touchY)) : 0.09 + 0.012 * Math.sin(t * 1.3);
-    throttle += (target - throttle) * (target > throttle ? 0.2 : 0.12);
+    var phone = isTall;
+    if (phone) {
+      var held = pressed || now - lastInput < 400;
+      target = reduce ? 0.09 : held ? Math.max(0.3, Math.min(1, 1 - touchY)) : 0.09 + 0.012 * Math.sin(t * 1.3);
+      throttle += (target - throttle) * (target > throttle ? 0.2 : 0.12);
+    } else {
+      // laptop: exactly as it was. pointer height = throttle, idle with a rev now and then
+      if (!reduce && now - lastInput > 3000) {
+        var burst = Math.pow(Math.max(0, Math.sin(t * 0.4)), 10) * 0.65;
+        target = 0.2 + 0.08 * Math.sin(t * 1.3) + burst;
+      } else if (!reduce) target = Math.max(0.05, Math.min(1, 1 - touchY));
+      throttle += (target - throttle) * 0.06;
+    }
     var rev = reduce ? 0 : throttle;
-    var speed = 0.1 + rev * 3.4;
+    var speed = phone ? 0.1 + rev * 3.4 : 0.4 + rev * 3.2;
     driveAcc += dt * speed;                                     // the road only moves as fast as you rev, no jumps                                // how fast the road goes by
     var freq = 5 + rev * 32;                                    // engine vibration
     var n = letters.length;
 
     letters.forEach(function (L) {
-      var drive = driveAcc;
-      var amp = 0.15 + 0.85 * Math.min(1, rev * 1.6);              // the photos hardly move at idle
+      var drive = phone ? driveAcc : t * speed;
+      var amp = L.phone ? 0.15 + 0.85 * Math.min(1, rev * 1.6) : 1;              // the photos hardly move at idle
       L.image.setAttribute("x", L.baseX + Math.sin(drive + L.phase) * L.ampX * amp);
       L.image.setAttribute("y", L.baseY + Math.cos(drive * 0.7 + L.phase) * L.ampY * amp);
 
