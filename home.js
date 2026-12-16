@@ -40,7 +40,7 @@
     var span = Math.max(vh, menu.offsetHeight);
     var q = Math.min(1, Math.max(0, (y + vh - menu.offsetTop) / span));
     tgt.hero = still ? 1 : 1 + (innerWidth < 700 ? 0.6 : 1.0) * Math.min(3, Math.max(0, y / vh));
-    tgt.list = still ? 1 : 1 + 0.7 * q;
+    tgt.list = still ? 1 : 1 + (innerWidth < 700 ? 0.3 : 0.7) * q;
   }
   function paint() {
     live.forEach(function (o) {
