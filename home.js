@@ -11,15 +11,27 @@
   function fitSection(sec) {
     var cs = getComputedStyle(document.body), pad = parseFloat(cs.paddingTop);
     var availW = innerWidth - 2 * pad, availH = innerHeight - 2 * pad;
-    sec.style.height = availH + "px";
-    var rows = Array.prototype.slice.call(sec.querySelectorAll(".t")), natural = [], sum = 0;
+    var all = Array.prototype.slice.call(sec.querySelectorAll(".t"));
+    var small = all.filter(function (t) { return t.classList.contains("small"); });
+    var rows = all.filter(function (t) { return !t.classList.contains("small"); });
+    // small lines: only stretched sideways, a fixed modest height
+    var smallH = 0;
+    small.forEach(function (t) {
+      var inn = t.firstChild; t.style.height = "auto"; inn.style.transform = "none"; inn.style.fontSize = "100px";
+      var r = inn.getBoundingClientRect(), fs = Math.min(100 * availW / r.width, 26);
+      inn.style.fontSize = fs + "px"; t.style.height = "auto"; smallH += inn.getBoundingClientRect().height;
+    });
+    if (!rows.length) return;
+    var room = availH - smallH - (small.length ? 18 : 0);
+    sec.style.minHeight = availH + "px";
+    var natural = [], sum = 0;
     rows.forEach(function (t) {
       var inn = t.firstChild; t.style.height = "auto"; inn.style.transform = "none"; inn.style.fontSize = "100px";
       var r = inn.getBoundingClientRect(), fs = 100 * availW / r.width;
       natural.push({ fs: fs, h: r.height * fs / 100 }); sum += r.height * fs / 100;
     });
-    var fixed = sec.querySelectorAll("li").length * 3 + (sec.querySelector("li") ? 12 : 0);
-    var sy = (availH - fixed) / sum;
+    var fixed = sec.querySelectorAll("li").length * 3;
+    var sy = (room - fixed) / sum;
     rows.forEach(function (t, i) {
       var inn = t.firstChild, n = natural[i];
       inn.style.fontSize = n.fs + "px"; inn.style.transform = "scale(1," + sy + ")"; t.style.height = n.h * sy + "px";

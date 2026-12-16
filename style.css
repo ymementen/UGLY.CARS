@@ -61,8 +61,12 @@ body.overview { padding: var(--pad); }
 #home li a { display: block; }
 #home .t { display: block; overflow: hidden; white-space: nowrap; line-height: 1; }
 #home .in { display: inline-block; transform-origin: 0 0; line-height: 1; font-size: 10vw; }
-#home .tag { color: var(--pink); margin-bottom: 6px; }
-#home footer { margin-top: 6px; }
+#home h1 .in { line-height: .9; }
+#home h1 .t { overflow: visible; }
+#home .tag { color: var(--pink); margin-top: 14px; }
+#home .small .in { letter-spacing: .12em; }
+#home .foot { margin-top: 18vh; padding-bottom: 6vh; }
+#home .foot footer { opacity: .7; }
 #home .n { color: var(--pink); }
 #home h1 .t:nth-child(2) { color: var(--pink); }
 
