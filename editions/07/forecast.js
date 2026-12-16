@@ -48,7 +48,7 @@
       lastSlot = r.slot; target = r.p; tween();
       var k = r.p / 100, b = document.body;
       b.style.setProperty('--k', k.toFixed(3));
-      b.setAttribute('data-ugly', r.p >= 85 ? '4' : r.p >= 60 ? '3' : r.p >= 35 ? '2' : r.p >= 15 ? '1' : '0');
+      b.setAttribute('data-ugly', r.p >= 92 ? '7' : r.p >= 80 ? '6' : r.p >= 65 ? '5' : r.p >= 50 ? '4' : r.p >= 35 ? '3' : r.p >= 20 ? '2' : r.p >= 10 ? '1' : '0');
     }
   }
   tick(); setInterval(tick, 5000);
