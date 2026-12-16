@@ -89,7 +89,7 @@
     // tall phone screen: every word becomes one wide row of letters, rows stacked, so the letters fill the screen
     var tall = H > W * 1.15;
     if (tall) {
-      var bw = W * 0.94, bh = (H * 0.94 - gap * (ratios.length - 1)) / ratios.length;
+      var bw = W * 0.985, bh = (H * 0.975 - gap * (ratios.length - 1)) / ratios.length;
       pick = { row: false, boxes: ratios.map(function () { return { w: bw, h: bh }; }), usedW: bw, usedH: bh * ratios.length + gap * (ratios.length - 1) };
     }
 
@@ -98,11 +98,7 @@
     words.forEach(function (word, wi) {
       var box = pick.boxes[wi], bx = pick.row ? x : (W - box.w) / 2, by = pick.row ? (H - box.h) / 2 : y;
       var stack = !tall && imgs[wi].naturalWidth < imgs[wi].naturalHeight;
-      var n = word.length, g = Math.min(box.w, box.h) * 0.025;
-      // a dim, still copy of the photo behind the letters, so you can see the whole car
-      var back = el("image", { href: PHOTOS[wi], x: bx, y: by, width: box.w, height: box.h, preserveAspectRatio: "xMidYMid slice", opacity: 0.3 });
-      svg.insertBefore(back, glow);
-
+      var n = word.length, g = Math.min(box.w, box.h) * 0.006;
       // the photo is drawn bigger than the word so it can drive past behind the letters
       var nw = imgs[wi].naturalWidth, nh = imgs[wi].naturalHeight;
       var scale = Math.max(box.w / nw, box.h / nh) * 1.2;
@@ -127,7 +123,7 @@
           cxi: (m.r - m.l) / 2, cyi: (m.d - m.a) / 2,
           image: image, tClip: tClip, tLine: tLine,
           baseX: baseX, baseY: baseY, ampX: Math.abs(iw - box.w) / 2 * 0.9, ampY: Math.abs(ih - box.h) / 2 * 0.9,
-          phase: idx * 0.9 + wi * 2
+          phase: wi * 2
         });
         idx++;
       }
