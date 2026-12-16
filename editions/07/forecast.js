@@ -49,8 +49,6 @@
       var k = r.p / 100, b = document.body;
       b.style.setProperty('--k', k.toFixed(3));
       b.setAttribute('data-ugly', r.p >= 85 ? '4' : r.p >= 60 ? '3' : r.p >= 35 ? '2' : r.p >= 15 ? '1' : '0');
-      document.getElementById('period').textContent = r.name + (r.from === r.to ? '' : ', ' + hhmm(r.from) + ' to ' + hhmm(r.to));
-      document.getElementById('upd').textContent = 'Live update. Updated ' + hhmm(r.slot * 10) + '. Next update ' + hhmm(r.slot * 10 + 10) + '.';
     }
   }
   tick(); setInterval(tick, 5000);

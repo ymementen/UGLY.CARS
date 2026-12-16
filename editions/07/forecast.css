@@ -6,10 +6,8 @@ body.fcpage { --k: .5; min-height: 100vh; min-height: 100dvh; background: #05050
 .ask { font-size: clamp(20px, 4.2vmin, 44px); letter-spacing: .05em; }
 .big { line-height: .85; font-size: min(46vw, 44vh); }
 .big small { font-size: .45em; vertical-align: top; }
-#period { font-size: clamp(22px, 5vmin, 52px); letter-spacing: .05em; }
-#upd, #basis { font-size: clamp(12px, 2vmin, 18px); letter-spacing: .08em; opacity: .85; }
-#basis { max-width: 34em; align-self: center; line-height: 1.25; }
-body:not([data-ugly="0"]):not([data-ugly="1"]) #upd, body:not([data-ugly="0"]):not([data-ugly="1"]) #basis { background: #000; color: #00ff1a; opacity: 1; align-self: center; padding: .15em .6em; }
+#live i { display: inline-block; width: .6em; height: .6em; margin-right: .5em; border-radius: 50%; background: currentColor; animation: blink 1s steps(1) infinite; }
+#basis { opacity: .8; font-size: clamp(12px, 2.2vmin, 22px); }
 
 /* 0: boring and calm. black, thin green. nothing to see */
 body[data-ugly="0"] .big { font-weight: 400; opacity: .9; }
@@ -21,20 +19,16 @@ body[data-ugly="1"] .big { color: #ff2bd6; transform: rotate(-2deg); }
 /* 2: clashing colours, stripes */
 body[data-ugly="2"] { background: repeating-linear-gradient(-12deg, #ffe600 0 40px, #00c8ff 40px 80px); color: #d0007f; }
 body[data-ugly="2"] .big { color: #7a00ff; text-shadow: .04em .04em 0 #ff7a00; transform: rotate(-3deg) skewX(-6deg); }
-body[data-ugly="2"] #period { transform: rotate(2deg); }
 
 /* 3: loud. wobbling letters, hard shadows, the wrong font on top */
 body[data-ugly="3"] { background: repeating-conic-gradient(from 0deg at 50% 40%, #ff2bd6 0 15deg, #ffe600 15deg 30deg); color: #00ff1a; }
 body[data-ugly="3"] .big { color: #00ff1a; -webkit-text-stroke: .02em #000; text-shadow: .05em .05em 0 #ff2a2a, -.03em -.03em 0 #00c8ff; animation: wob 1.4s ease-in-out infinite alternate; }
 body[data-ugly="3"] .ask, body[data-ugly="3"] .kick { background: #000; color: #ffe600; display: inline-block; align-self: center; padding: .1em .5em; transform: rotate(-2deg); }
-body[data-ugly="3"] #period { color: #000; background: #00ff1a; display: inline-block; align-self: center; padding: .05em .4em; transform: rotate(3deg); font-family: "Comic Sans MS", "Comic Neue", cursive; text-transform: none; }
 
 /* 4: peak ugly. everything fights everything */
 body[data-ugly="4"] { background: repeating-conic-gradient(from 0deg at 50% 45%, #ff2bd6 0 10deg, #00ff1a 10deg 20deg, #ffe600 20deg 30deg, #00c8ff 30deg 40deg); color: #ff0000; animation: flash 1.2s steps(1) infinite; }
 body[data-ugly="4"] .big { color: #fff; -webkit-text-stroke: .03em #ff0000; text-shadow: .06em .06em 0 #7a00ff, -.04em .03em 0 #00c8ff, 0 0 .2em #ffe600; animation: wob .5s ease-in-out infinite alternate; }
 body[data-ugly="4"] .ask, body[data-ugly="4"] .kick { background: #ff0000; color: #ffe600; display: inline-block; align-self: center; padding: .1em .5em; transform: rotate(-4deg); animation: blink 1s steps(1) infinite; }
-body[data-ugly="4"] #period { color: #fff; background: #7a00ff; display: inline-block; align-self: center; padding: .05em .4em; transform: rotate(4deg) skewX(-8deg); font-family: "Comic Sans MS", "Comic Neue", cursive; text-transform: none; text-shadow: 3px 3px 0 #000; }
-body[data-ugly="4"] #upd { background: #000; color: #00ff1a; display: inline-block; align-self: center; padding: .1em .6em; }
 
 @keyframes wob { from { transform: rotate(-3deg) scale(1); } to { transform: rotate(3deg) scale(1.05); } }
 @keyframes blink { 50% { opacity: .35; } }
