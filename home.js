@@ -12,12 +12,7 @@
     var cs = getComputedStyle(document.body), pad = parseFloat(cs.paddingTop);
     var availW = innerWidth - 2 * pad, availH = innerHeight - 2 * pad;
     var rows = Array.prototype.slice.call(sec.querySelectorAll(".t"));
-    // tagline and footer are plain text at their original size; measure the room they take
     var smallH = 0;
-    Array.prototype.forEach.call(sec.querySelectorAll(".tag, footer"), function (el) {
-      var st = getComputedStyle(el);
-      smallH += el.getBoundingClientRect().height + parseFloat(st.marginTop) + parseFloat(st.marginBottom);
-    });
     if (!rows.length) return;
     var room = availH - smallH;
     sec.style.minHeight = availH + "px";
@@ -27,7 +22,7 @@
       var r = inn.getBoundingClientRect(), fs = 100 * availW / r.width;
       natural.push({ fs: fs, h: r.height * fs / 100 }); sum += r.height * fs / 100;
     });
-    var fixed = sec.querySelectorAll("li").length * 3;
+    var fixed = sec.querySelectorAll("li, .rowline").length * 3;
     var sy = (room - fixed) / sum;
     rows.forEach(function (t, i) {
       var inn = t.firstChild, n = natural[i];
@@ -44,7 +39,7 @@
     var q = Math.min(1, Math.max(0, (y + vh - menu.offsetTop) / vh));
     live.forEach(function (o) {
       var f = 1;
-      if (!still) f = o.hero ? 1 + 0.6 * Math.min(2.5, Math.max(0, y / vh)) : 1 + 0.3 * q;
+      if (!still) f = o.hero ? 1 + 1.3 * Math.min(3, Math.max(0, y / vh)) : 1 + 0.3 * q;
       o.inn.style.transform = "scale(1," + (o.sy * f) + ")";
       o.t.style.height = o.h * o.sy * f + "px";
     });

@@ -63,8 +63,8 @@ body.overview { padding: var(--pad); }
 #home .in { display: inline-block; transform-origin: 0 0; line-height: 1; font-size: 10vw; }
 #home h1 .in { line-height: .9; }
 #home h1 .t { overflow: visible; }
-#home .tag { color: var(--pink); font-size: 5vw; margin: 3vmin 0 6vmin; line-height: 1.05; }
-#home footer { color: var(--pink); font-size: clamp(1rem, 3vw, 2rem); margin-top: 6vmin; }
+#home .rowline { border-top: 3px solid var(--green); }
+#home .pinkrow { color: var(--pink); }
 #home .n { color: var(--pink); }
 #home h1 .t:nth-child(2) { color: var(--pink); }
 
