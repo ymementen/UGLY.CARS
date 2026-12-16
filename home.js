@@ -107,7 +107,7 @@
     var a = e.target.closest && e.target.closest("a[href]");
     if (a) { try { sessionStorage.setItem("ugly-from-home", "1"); } catch (x) {} }
   }, true);
-  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  // (the browser's own restoring is left on: the page is already full height when it runs, and ours only adds to it)
 
   function fit(force) {
     if (force !== true && Date.now() - lastScroll < 300) { setTimeout(fit, 320); return; }
@@ -127,6 +127,18 @@
     }
   }
   fit(true); restore();
+  // ?debug shows what the page knows, for finding problems on a phone
+  if (/debug/.test(location.search)) {
+    var box = document.createElement("pre"), seen = "";
+    box.style.cssText = "position:fixed;right:0;bottom:0;z-index:99;margin:0;padding:6px;background:#000;color:#0f0;font:11px/1.3 monospace;text-transform:none;max-width:70vw;white-space:pre-wrap";
+    document.body.appendChild(box);
+    addEventListener("pageshow", function (e) { seen += "pageshow persisted=" + e.persisted + "\n"; });
+    setInterval(function () {
+      var nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || {}, st = "?";
+      try { st = sessionStorage.getItem(KEY); } catch (x) { st = "ERR"; }
+      box.textContent = "home.js v23\ny=" + Math.round(scrollY) + " stored=" + st + " pending=" + Math.round(pending) + "\nnav=" + nav.type + " hist=" + history.length + "\nflag=" + (function () { try { return sessionStorage.getItem("ugly-from-home"); } catch (x) { return "ERR"; } })() + "\n" + seen;
+    }, 300);
+  }
   var lastW = innerWidth;
   addEventListener("resize", function () { if (innerWidth !== lastW) { lastW = innerWidth; fit(); } else { setDoc(); } });
   addEventListener("orientationchange", function () { fit(); });
