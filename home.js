@@ -27,7 +27,7 @@
     rows.forEach(function (t, i) {
       var inn = t.firstChild, n = natural[i];
       inn.style.fontSize = n.fs + "px"; inn.style.transform = "scale(1," + sy + ")"; t.style.height = n.h * sy + "px";
-      live.push({ t: t, inn: inn, h: n.h, sy: sy, hero: !!sec.querySelector("h1"), sec: sec });
+      live.push({ t: t, inn: inn, h: n.h, sy: sy, hero: !!sec.querySelector("h1") || t.parentNode.classList.contains("tagrow"), sec: sec });
     });
   }
   // scrolling stretches the letters: the title a lot, the list a little. Row heights grow with the
@@ -39,7 +39,7 @@
     var vh = innerHeight, y = scrollY, menu = main.querySelector(".menu");
     var span = Math.max(vh, menu.offsetHeight);
     var q = Math.min(1, Math.max(0, (y + vh - menu.offsetTop) / span));
-    tgt.hero = still ? 1 : 1 + 1.0 * Math.min(3, Math.max(0, y / vh));
+    tgt.hero = still ? 1 : 1 + (innerWidth < 700 ? 0.6 : 1.0) * Math.min(3, Math.max(0, y / vh));
     tgt.list = still ? 1 : 1 + 0.7 * q;
   }
   function paint() {
