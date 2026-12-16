@@ -1,29 +1,26 @@
-body.momentpage { min-height: 100vh; min-height: 100dvh; background: transparent; color: var(--fg); transition: background 1.5s, color 1.5s; --bg:#7fc8ff; --bg2:#d9f0ff; --fg:#111; --ac:#ff2bd6; --dim:1; }
-body.sunrise { --bg:#ff8a3d; --bg2:#ffd27a; --fg:#2a0a00; --ac:#7a00ff; }
-body.day { --bg:#3da8ff; --bg2:#cfeeff; --fg:#06203a; --ac:#ff2bd6; }
-body.dusk { --bg:#5a1a8a; --bg2:#ff5e8a; --fg:#ffe6f4; --ac:#00ff1a; }
+body.momentpage { min-height: 100vh; min-height: 100dvh; background: transparent; color: var(--fg); --bg:#3da8ff; --bg2:#cfeeff; --fg:#06203a; --ac:#ff2bd6; }
 body.night { --bg:#000; --bg2:#050a22; --fg:#00ff1a; --ac:#ff2bd6; }
 #sky { position: fixed; inset: 0; z-index: -1; background: linear-gradient(var(--bg), var(--bg2)); transition: background 1.5s; }
-#sky i { position: absolute; width: 16vmin; height: 16vmin; border-radius: 50%; right: 10vw; top: 9vh; background: #fff6a0; box-shadow: 0 0 8vmin 3vmin rgba(255,246,160,.7); transition: all 1.5s; }
-body.sunrise #sky i { background: #ffe14d; top: 40vh; right: 8vw; }
-body.dusk #sky i { background: #ff9a3d; top: 58vh; box-shadow: 0 0 9vmin 3vmin rgba(255,120,40,.6); }
-body.night #sky i { background: #e8ecff; width: 9vmin; height: 9vmin; box-shadow: 0 0 5vmin 1vmin rgba(200,210,255,.4); top: 7vh; }
+body.momentpage { background: transparent; }
+#sky i { position: absolute; width: 16vmin; height: 16vmin; border-radius: 50%; right: 8vw; top: 6vh; background: #fff6a0; box-shadow: 0 0 8vmin 3vmin rgba(255,246,160,.7); transition: all 1.5s; }
+body.night #sky i { background: #e8ecff; width: 9vmin; height: 9vmin; box-shadow: 0 0 5vmin 1vmin rgba(200,210,255,.4); }
 body.night #sky { background: radial-gradient(1.5px 1.5px at 12% 20%, #fff, transparent), radial-gradient(1.5px 1.5px at 30% 60%, #fff, transparent), radial-gradient(2px 2px at 55% 15%, #fff, transparent), radial-gradient(1.5px 1.5px at 72% 45%, #fff, transparent), radial-gradient(2px 2px at 88% 75%, #fff, transparent), radial-gradient(1.5px 1.5px at 20% 85%, #fff, transparent), linear-gradient(#000, #050a22); }
 .momentpage .all { position: absolute; top: 12px; left: var(--pad); color: var(--fg); font-size: clamp(14px, 2.2vmin, 22px); letter-spacing: .06em; }
-.momentpage main { text-align: center; padding: 56px var(--pad) 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 1100px; margin: 0 auto; }
+.momentpage main { text-align: center; padding: 56px var(--pad) 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 1200px; margin: 0 auto; }
 .top { letter-spacing: .16em; color: var(--ac); font-size: clamp(15px, 2.6vmin, 26px); }
-h1 { font-weight: 400; font-size: clamp(40px, 11vw, 130px); line-height: .92; }
-figure { width: 100%; }
-#frame { position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 70dvh; border: 4px solid var(--ac); background: #000; overflow: hidden; }
-#frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1s; }
-#frame img.in { opacity: 1; }
-body.night #frame img { filter: brightness(.9); }
-figcaption { font-size: clamp(11px, 1.8vmin, 15px); letter-spacing: .05em; opacity: .85; padding-top: 6px; line-height: 1.25; font-family: system-ui, sans-serif; text-transform: none; }
-figcaption a { color: var(--ac); }
+h1 { font-weight: 400; font-size: clamp(34px, 8.5vw, 110px); line-height: .95; }
+.rule { font-size: clamp(13px, 2vmin, 19px); letter-spacing: .06em; opacity: .85; }
+#cars { width: 100%; }
+#cars.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30%), 1fr)); gap: 10px; }
+#cars.one { display: flex; justify-content: center; }
+#cars.one figure { width: 100%; }           /* the single night car is three times as wide as one cell of the day grid */
+#cars.grid figure { }
+figure { border: 3px solid var(--ac); background: #000; margin: 0; }
+figure a { display: block; aspect-ratio: 4 / 3; position: relative; background: #111; }
+#cars.one figure a { aspect-ratio: 3 / 2; max-height: 70dvh; width: 100%; }
+figure img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1s; display: block; }
+figure img.in { opacity: 1; }
+figcaption { font-size: clamp(9px, 1.4vmin, 12px); letter-spacing: .03em; padding: 3px 6px; color: #bbb; text-align: left; font-family: system-ui, sans-serif; text-transform: none; line-height: 1.2; }
 .next { letter-spacing: .12em; font-size: clamp(14px, 2.4vmin, 22px); }
 .next b { font-weight: 400; color: var(--ac); }
-
-.momentpage main { min-height: 100vh; min-height: 100dvh; }
-figure { flex: 1; display: flex; flex-direction: column; }
-#frame { flex: 1; min-height: 40dvh; aspect-ratio: auto; max-height: none; }
-@media (min-width: 900px) { #frame { aspect-ratio: 16 / 9; flex: none; max-height: 62dvh; } figure { flex: none; } }
+.msg { padding: 20px; }
