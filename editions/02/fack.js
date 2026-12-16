@@ -54,6 +54,7 @@
 
   // ---------- state ----------
   var imgs = [], pal = null, letters = [], svg = null, glow = null;
+  var driveAcc = 0, lastNow = 0, pressed = false, touchY = 0.5;
   var throttle = 0.09, target = 0.09, lastInput = -1e9;
 
   function build() {
@@ -123,7 +124,7 @@
           cxi: (m.r - m.l) / 2, cyi: (m.d - m.a) / 2,
           image: image, tClip: tClip, tLine: tLine,
           baseX: baseX, baseY: baseY, ampX: Math.abs(iw - box.w) / 2 * 0.9, ampY: Math.abs(ih - box.h) / 2 * 0.9,
-          phase: wi * 2
+          phase: wi * 2 + idx * 0.3
         });
         idx++;
       }
@@ -136,17 +137,19 @@
   var V12 = [1, 12, 5, 8, 3, 10, 6, 7, 2, 11, 4, 9];
   function draw(now) {
     var t = now / 1000;
-    if (!reduce && now - lastInput > 1200) {                    // not touched: the engine just idles, calm and steady
-      target = 0.09 + 0.012 * Math.sin(t * 1.3);
-    }
-    throttle += (target - throttle) * 0.08;
+    var dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 0.016; lastNow = now;
+    // you are the throttle: finger down = revving (higher on the screen = harder), finger up = idle again
+    var held = pressed || now - lastInput < 400;
+    target = reduce ? 0.09 : held ? Math.max(0.3, Math.min(1, 1 - touchY)) : 0.09 + 0.012 * Math.sin(t * 1.3);
+    throttle += (target - throttle) * (target > throttle ? 0.2 : 0.12);
     var rev = reduce ? 0 : throttle;
-    var speed = 0.1 + rev * 3.4;                                // how fast the road goes by
+    var speed = 0.1 + rev * 3.4;
+    driveAcc += dt * speed;                                     // the road only moves as fast as you rev, no jumps                                // how fast the road goes by
     var freq = 5 + rev * 32;                                    // engine vibration
     var n = letters.length;
 
     letters.forEach(function (L) {
-      var drive = t * speed;
+      var drive = driveAcc;
       var amp = 0.15 + 0.85 * Math.min(1, rev * 1.6);              // the photos hardly move at idle
       L.image.setAttribute("x", L.baseX + Math.sin(drive + L.phase) * L.ampX * amp);
       L.image.setAttribute("y", L.baseY + Math.cos(drive * 0.7 + L.phase) * L.ampY * amp);
@@ -181,12 +184,13 @@
   }
 
   function aim(e) {
-    var h = innerHeight;
-    target = Math.max(0.05, Math.min(1, 1 - e.clientY / h));
+    touchY = e.clientY / innerHeight;
     lastInput = performance.now();
   }
-  addEventListener("pointermove", aim);
-  addEventListener("pointerdown", aim);
+  addEventListener("pointerdown", function (e) { pressed = true; aim(e); });
+  addEventListener("pointermove", function (e) { if (pressed || e.pointerType === "mouse") aim(e); });
+  addEventListener("pointerup", function () { pressed = false; });
+  addEventListener("pointercancel", function () { pressed = false; });
 
   Promise.all(PHOTOS.map(load)).then(function (loaded) {
     imgs = loaded;
