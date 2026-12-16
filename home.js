@@ -1,5 +1,9 @@
 // Overview: screen 1 = UGLY CARS stretched over the whole screen. Scroll down for screen 2:
 // the list of editions, also stretched to fill exactly one screen. Raw on purpose.
+//
+// The two blocks (title, list) are positioned by script and the page has one FIXED height, worked out in advance for
+// the most stretched state. Scrolling only changes the heights of the rows and moves the list down, it never changes
+// how tall the page is, so the browser has nothing to clamp or jump (that was the glitch to the top).
 (function () {
   var main = document.getElementById("home");
   var ts = Array.prototype.slice.call(main.querySelectorAll(".t"));
@@ -8,14 +12,17 @@
     while (t.firstChild) inner.appendChild(t.firstChild);
     t.appendChild(inner);
   });
+  var secs = [], lastScroll = 0, lastY = 0, KEY = "ugly-home-y";
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var cur = { hero: 1, list: 1 }, tgt = { hero: 1, list: 1 }, running = false;
+  function pad() { return parseFloat(getComputedStyle(document.body).paddingTop) || 0; }
+
   function fitSection(sec) {
-    var cs = getComputedStyle(document.body), pad = parseFloat(cs.paddingTop);
-    var availW = innerWidth - 2 * pad, availH = innerHeight - 2 * pad;
+    var availW = innerWidth - 2 * pad(), availH = innerHeight - 2 * pad();
     var rows = Array.prototype.slice.call(sec.querySelectorAll(".t"));
-    var smallH = 0;
+    var rec = { el: sec, rows: [], extra: 0 };
+    secs.push(rec);
     if (!rows.length) return;
-    var room = availH - smallH;
-    sec.style.minHeight = availH + "px";
     var natural = [], sum = 0;
     rows.forEach(function (t) {
       var inn = t.firstChild; t.style.height = "auto"; inn.style.transform = "none"; inn.style.fontSize = "100px";
@@ -23,32 +30,55 @@
       natural.push({ fs: fs, h: r.height * fs / 100 }); sum += r.height * fs / 100;
     });
     var fixed = sec.querySelectorAll("li, .rowline").length * 3;
-    var sy = (room - fixed) / sum;
+    var sy = (availH - fixed) / sum, base = 0;
     rows.forEach(function (t, i) {
       var inn = t.firstChild, n = natural[i];
       inn.style.fontSize = n.fs + "px"; inn.style.transform = "scale(1," + sy + ")"; t.style.height = n.h * sy + "px";
-      live.push({ t: t, inn: inn, h: n.h, sy: sy, hero: !!sec.querySelector("h1") || t.parentNode.classList.contains("tagrow"), sec: sec });
+      base += n.h * sy;
+      rec.rows.push({ t: t, inn: inn, h: n.h * sy, sy: sy, hero: !!sec.querySelector("h1") || t.parentNode.classList.contains("tagrow") });
+    });
+    rec.extra = sec.offsetHeight - base;      // borders and margins that never change
+  }
+
+  // heights of the two blocks for a given stretch of the title (fh) and of the list (fl)
+  function sizes(fh, fl) {
+    return secs.map(function (r) {
+      var s = r.extra; r.rows.forEach(function (o) { s += o.h * (o.hero ? fh : fl); }); return s;
     });
   }
-  // scrolling stretches the letters: the title a lot, the list a little. Row heights grow with the
-  // letters, so rows push each other down and nothing ever overlaps.
-  var live = [], busy = false, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var cur = { hero: 1, list: 1 }, tgt = { hero: 1, list: 1 }, running = false;
-  // targets follow the scroll position; the letters ease towards them so it feels smooth
-  function targets(yy) {
-    var vh = innerHeight, y = yy == null ? scrollY : yy, menu = main.querySelector(".menu");
-    var span = Math.max(vh, menu.offsetHeight);
-    var q = Math.min(1, Math.max(0, (y + vh - menu.offsetTop) / span));
-    tgt.hero = still ? 1 : 1 + (innerWidth < 700 ? 0.45 : 0.6) * Math.min(3, Math.max(0, y / vh));
-    tgt.list = still ? 1 : 1 + (innerWidth < 700 ? 0.12 : 0.7) * q;
+  function gap() { return pad() * 2; }
+  // how stretched everything is when you have scrolled y pixels
+  function factors(y) {
+    var vh = innerHeight, phone = innerWidth < 700;
+    var fh = still ? 1 : 1 + (phone ? 0.45 : 0.6) * Math.min(3, Math.max(0, y / vh));
+    var s = sizes(fh, 1), top = pad() + s[0] + gap(), span = Math.max(vh, s[1]);
+    var q = Math.min(1, Math.max(0, (y + vh - top) / span));
+    return { hero: fh, list: still ? 1 : 1 + (phone ? 0.12 : 0.7) * q };
+  }
+  function total(f) { var s = sizes(f.hero, f.list); return s[0] + gap() + s[1]; }
+  // the page is exactly as tall as it ends up when you have scrolled to the very bottom
+  function setDoc() {
+    if (secs.length < 2) return;
+    var y = 0, i, f;
+    for (i = 0; i < 400; i++) {
+      f = factors(y);
+      var ny = Math.max(0, total(f) + 2 * pad() - innerHeight);
+      if (Math.abs(ny - y) < 0.5) { y = ny; break; }
+      y = ny;
+    }
+    main.style.height = Math.ceil(total(factors(y)) + 1) + "px";
   }
   function paint() {
-    live.forEach(function (o) {
-      var f = o.hero ? cur.hero : cur.list;
-      o.inn.style.transform = "scale(1," + (o.sy * f) + ")";
-      o.t.style.height = o.h * o.sy * f + "px";
+    secs.forEach(function (r) {
+      r.rows.forEach(function (o) {
+        var f = o.hero ? cur.hero : cur.list;
+        o.inn.style.transform = "scale(1," + (o.sy * f) + ")";
+        o.t.style.height = o.h * f + "px";
+      });
     });
+    if (secs[1]) secs[1].el.style.transform = "translate3d(0," + (sizes(cur.hero, cur.list)[0] + gap()) + "px,0)";
   }
+  function targets(y) { var f = factors(y == null ? scrollY : y); tgt.hero = f.hero; tgt.list = f.list; }
   function loop() {
     var moving = false;
     ["hero", "list"].forEach(function (k) {
@@ -59,35 +89,36 @@
     if (moving) requestAnimationFrame(loop); else running = false;
   }
   function react() { targets(); if (!running) { running = true; requestAnimationFrame(loop); } }
-  addEventListener("scroll", react, { passive: true });
-  var lastScroll = 0, KEY = "ugly-home-y";
-  function save() { try { sessionStorage.setItem(KEY, String(scrollY)); } catch (e) {} }
-  addEventListener("scroll", function () { lastScroll = Date.now(); save(); }, { passive: true });
+  function save() { try { sessionStorage.setItem(KEY, String(lastY)); } catch (e) {} }
+  addEventListener("scroll", function () { lastScroll = Date.now(); lastY = scrollY; save(); react(); }, { passive: true });
   addEventListener("pagehide", save);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) save(); });
+  addEventListener("click", save, true);      // remember the spot at the moment you tap a link
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-  // fit() resets row heights to measure them, which makes the page shorter for a moment and the browser then
-  // throws the scroll position to the top. So: freeze the height, measure, put the scroll position back.
+
   function fit(force) {
-    var y = scrollY, keep = main.offsetHeight;
     if (force !== true && Date.now() - lastScroll < 300) { setTimeout(fit, 320); return; }
-    main.style.minHeight = keep + "px";
-    live = [];
+    var y = scrollY;
+    secs = [];
     Array.prototype.forEach.call(main.querySelectorAll("section"), fitSection);
-    main.classList.add("ready"); targets(y); cur.hero = tgt.hero; cur.list = tgt.list; paint();
-    main.style.minHeight = "";
+    main.classList.add("ready");
+    setDoc(); targets(y); cur.hero = tgt.hero; cur.list = tgt.list; paint();
     if (Math.abs(scrollY - y) > 1) scrollTo(0, y);
   }
   function restore() {
     var y = 0; try { y = parseFloat(sessionStorage.getItem(KEY)) || 0; } catch (e) {}
-    if (y > 0) { targets(y); cur.hero = tgt.hero; cur.list = tgt.list; paint(); scrollTo(0, y); }
+    if (y > 0) { scrollTo(0, y); lastY = scrollY; targets(); cur.hero = tgt.hero; cur.list = tgt.list; paint(); }
   }
   fit(true); restore();
-  var lastW = innerWidth; addEventListener("resize", function () { if (innerWidth !== lastW) { lastW = innerWidth; fit(); } }); addEventListener("orientationchange", fit);
-  addEventListener("load", fit);
+  var lastW = innerWidth;
+  addEventListener("resize", function () { if (innerWidth !== lastW) { lastW = innerWidth; fit(); } else { setDoc(); } });
+  addEventListener("orientationchange", function () { fit(); });
+  addEventListener("pageshow", function (e) { if (e.persisted) { targets(); cur.hero = tgt.hero; cur.list = tgt.list; paint(); } });
+  addEventListener("load", function () { fit(); });
   if (document.fonts) {
-    if (document.fonts.ready) document.fonts.ready.then(fit);
-    if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", fit);
-    if (document.fonts.load) document.fonts.load("100px Anton", "UGLY CARS").then(fit, function () {});
+    if (document.fonts.ready) document.fonts.ready.then(function () { fit(); });
+    if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", function () { fit(); });
+    if (document.fonts.load) document.fonts.load("100px Anton", "UGLY CARS").then(function () { fit(); }, function () {});
   }
   setTimeout(fit, 600); setTimeout(fit, 2000);
 })();
