@@ -90,31 +90,48 @@
   }
   function react() { targets(); if (!running) { running = true; requestAnimationFrame(loop); } }
   function save() { try { sessionStorage.setItem(KEY, String(lastY)); } catch (e) {} }
-  addEventListener("scroll", function () { lastScroll = Date.now(); lastY = scrollY; save(); react(); }, { passive: true });
+  // coming back to the overview: the saved spot is put back, and put back again if the browser throws us to the top
+  // while the page is still loading. It stops as soon as you touch the screen yourself.
+  var pending = 0;
+  ["touchstart", "wheel", "keydown", "mousedown"].forEach(function (n) { addEventListener(n, function () { pending = 0; }, { passive: true }); });
+  function applyPending() { if (pending && Math.abs(scrollY - pending) > 2) scrollTo(0, pending); }
+  addEventListener("scroll", function () {
+    lastScroll = Date.now(); react();
+    if (pending) return;                       // not the user: do not overwrite the saved spot
+    lastY = scrollY; save();
+  }, { passive: true });
   addEventListener("pagehide", save);
   document.addEventListener("visibilitychange", function () { if (document.hidden) save(); });
-  addEventListener("click", save, true);      // remember the spot at the moment you tap a link
+  addEventListener("click", function (e) {      // remember the spot at the moment you tap a link
+    if (!pending) save();
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (a) { try { sessionStorage.setItem("ugly-from-home", "1"); } catch (x) {} }
+  }, true);
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
   function fit(force) {
     if (force !== true && Date.now() - lastScroll < 300) { setTimeout(fit, 320); return; }
-    var y = scrollY;
+    var y = pending || scrollY;
     secs = [];
     Array.prototype.forEach.call(main.querySelectorAll("section"), fitSection);
     main.classList.add("ready");
     setDoc(); targets(y); cur.hero = tgt.hero; cur.list = tgt.list; paint();
     if (Math.abs(scrollY - y) > 1) scrollTo(0, y);
+    applyPending();
   }
   function restore() {
     var y = 0; try { y = parseFloat(sessionStorage.getItem(KEY)) || 0; } catch (e) {}
-    if (y > 0) { scrollTo(0, y); lastY = scrollY; targets(); cur.hero = tgt.hero; cur.list = tgt.list; paint(); }
+    if (y > 0) {
+      pending = y; lastY = y; scrollTo(0, y); targets(y); cur.hero = tgt.hero; cur.list = tgt.list; paint();
+      setTimeout(function () { pending = 0; }, 4000);
+    }
   }
   fit(true); restore();
   var lastW = innerWidth;
   addEventListener("resize", function () { if (innerWidth !== lastW) { lastW = innerWidth; fit(); } else { setDoc(); } });
   addEventListener("orientationchange", function () { fit(); });
-  addEventListener("pageshow", function (e) { if (e.persisted) { targets(); cur.hero = tgt.hero; cur.list = tgt.list; paint(); } });
-  addEventListener("load", function () { fit(); });
+  addEventListener("pageshow", function (e) { applyPending(); if (e.persisted) { targets(); cur.hero = tgt.hero; cur.list = tgt.list; paint(); } });
+  addEventListener("load", function () { fit(); applyPending(); });
   if (document.fonts) {
     if (document.fonts.ready) document.fonts.ready.then(function () { fit(); });
     if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", function () { fit(); });
