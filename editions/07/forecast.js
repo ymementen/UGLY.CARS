@@ -22,7 +22,7 @@
     else if (week && h < 18.5) { p = 90; name = 'Rush hour'; from = 960; to = 1110; }
     else if (h >= 18.5) { p = 45; name = 'Evening'; from = 1110; to = 1320; }
     else { p = 45; name = 'Weekend'; from = 420; to = 1320; }
-    if (day === 0) { p = Math.round(p / 2); name = 'Sunday ' + name.toLowerCase(); }
+    if (day === 0) { p = Math.round(p / 2); name = name === 'Weekend' ? 'Sunday' : 'Sunday ' + name.toLowerCase(); }
     return { p: p, name: name, from: from, to: to };
   }
   // fixed pseudo random wobble for each 10 minutes: the same for everyone, so it looks like one live feed
@@ -50,7 +50,7 @@
       b.style.setProperty('--k', k.toFixed(3));
       b.setAttribute('data-ugly', r.p >= 85 ? '4' : r.p >= 60 ? '3' : r.p >= 35 ? '2' : r.p >= 15 ? '1' : '0');
       document.getElementById('period').textContent = r.name + (r.from === r.to ? '' : ', ' + hhmm(r.from) + ' to ' + hhmm(r.to));
-      document.getElementById('upd').textContent = 'Updated ' + hhmm(r.slot * 10) + '. Next update ' + hhmm(r.slot * 10 + 10) + '.';
+      document.getElementById('upd').textContent = 'Live update. Updated ' + hhmm(r.slot * 10) + '. Next update ' + hhmm(r.slot * 10 + 10) + '.';
     }
   }
   tick(); setInterval(tick, 5000);
