@@ -39,7 +39,7 @@
     var q = Math.min(1, Math.max(0, (y + vh - menu.offsetTop) / vh));
     live.forEach(function (o) {
       var f = 1;
-      if (!still) f = o.hero ? 1 + 1.3 * Math.min(3, Math.max(0, y / vh)) : 1 + 0.3 * q;
+      if (!still) f = o.hero ? 1 + 1.0 * Math.min(3, Math.max(0, y / vh)) : 1 + 0.3 * q;
       o.inn.style.transform = "scale(1," + (o.sy * f) + ")";
       o.t.style.height = o.h * o.sy * f + "px";
     });
