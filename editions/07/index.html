@@ -3,28 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Ugly FM 88.7 - Ugly Cars 07</title>
+  <title>Car of the moment - Ugly Cars 07</title>
   <link rel="stylesheet" href="../../style.css">
-  <link rel="stylesheet" href="fm.css?v=3">
+  <link rel="stylesheet" href="moment.css?v=2">
 </head>
-<body class="fmpage">
+<body class="momentpage day">
+  <div id="sky"><i></i></div>
   <a class="all" href="../../index.html">All cars</a>
   <main>
-    <p class="freq">UGLY FM 88.7 &middot; <span id="clock"></span></p>
-    <p class="onair"><i></i> ON AIR</p>
-    <h1 id="show">&nbsp;</h1>
-    <div class="dj">
-      <img id="djimg" alt="">
-      <p>with <b id="djname"></b></p>
-    </div>
-    <div class="eq" aria-hidden="true"><s></s><s></s><s></s><s></s><s></s><s></s><s></s><s></s><s></s><s></s></div>
-    <p id="now"></p>
-    <p id="ad"></p>
+    <p class="top"><span id="phase"></span> &middot; <span id="clock"></span></p>
+    <h1 id="title">CAR OF <span id="slot"></span></h1>
+    <figure>
+      <div id="frame"><img id="photo" alt=""></div>
+      <figcaption id="credit"></figcaption>
+    </figure>
+    <p class="next">Next car in <b id="count"></b></p>
   </main>
-  <section id="sched">
-    <h2>Today on Ugly FM</h2>
-    <ol id="list"></ol>
-  </section>
-  <script src="fm.js?v=1"></script>
+  <script src="moment.js?v=1"></script>
 </body>
 </html>
