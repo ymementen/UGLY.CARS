@@ -33,22 +33,37 @@
   // scrolling stretches the letters: the title a lot, the list a little. Row heights grow with the
   // letters, so rows push each other down and nothing ever overlaps.
   var live = [], busy = false, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function react() {
-    busy = false;
+  var cur = { hero: 1, list: 1 }, tgt = { hero: 1, list: 1 }, running = false;
+  // targets follow the scroll position; the letters ease towards them so it feels smooth
+  function targets() {
     var vh = innerHeight, y = scrollY, menu = main.querySelector(".menu");
-    var q = Math.min(1, Math.max(0, (y + vh - menu.offsetTop) / vh));
+    var span = Math.max(vh, menu.offsetHeight);
+    var q = Math.min(1, Math.max(0, (y + vh - menu.offsetTop) / span));
+    tgt.hero = still ? 1 : 1 + 1.0 * Math.min(3, Math.max(0, y / vh));
+    tgt.list = still ? 1 : 1 + 0.7 * q;
+  }
+  function paint() {
     live.forEach(function (o) {
-      var f = 1;
-      if (!still) f = o.hero ? 1 + 1.0 * Math.min(3, Math.max(0, y / vh)) : 1 + 0.3 * q;
+      var f = o.hero ? cur.hero : cur.list;
       o.inn.style.transform = "scale(1," + (o.sy * f) + ")";
       o.t.style.height = o.h * o.sy * f + "px";
     });
   }
-  addEventListener("scroll", function () { if (!busy) { busy = true; requestAnimationFrame(react); } }, { passive: true });
+  function loop() {
+    var moving = false;
+    ["hero", "list"].forEach(function (k) {
+      var d = tgt[k] - cur[k];
+      if (Math.abs(d) > 0.002) { cur[k] += d * 0.18; moving = true; } else cur[k] = tgt[k];
+    });
+    paint();
+    if (moving) requestAnimationFrame(loop); else running = false;
+  }
+  function react() { targets(); if (!running) { running = true; requestAnimationFrame(loop); } }
+  addEventListener("scroll", react, { passive: true });
   function fit() {
     live = [];
     Array.prototype.forEach.call(main.querySelectorAll("section"), fitSection);
-    main.classList.add("ready"); react();
+    main.classList.add("ready"); targets(); cur.hero = tgt.hero; cur.list = tgt.list; paint();
   }
   fit();
   addEventListener("resize", fit); addEventListener("orientationchange", fit);

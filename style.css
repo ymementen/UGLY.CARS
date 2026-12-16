@@ -129,4 +129,5 @@ body.fackpage {
   line-height: 1.25;
 }
 /* tagline: no line, hangs right under the title, clear gap before the list */
-#home .tagrow { border-top: 0; margin-top: calc(var(--pad) * -1.4); margin-bottom: 7vmin; }
+#home .tagrow { border-top: 0; margin-top: calc(var(--pad) * 1.2); margin-bottom: 7vmin; }
+#home .in { will-change: transform; }
