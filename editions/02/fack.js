@@ -54,7 +54,7 @@
 
   // ---------- state ----------
   var imgs = [], pal = null, letters = [], svg = null, glow = null;
-  var throttle = 0.2, target = 0.2, lastInput = -1e9;
+  var throttle = 0.09, target = 0.09, lastInput = -1e9;
 
   function build() {
     var footH = readout.offsetHeight;
@@ -99,10 +99,13 @@
       var box = pick.boxes[wi], bx = pick.row ? x : (W - box.w) / 2, by = pick.row ? (H - box.h) / 2 : y;
       var stack = !tall && imgs[wi].naturalWidth < imgs[wi].naturalHeight;
       var n = word.length, g = Math.min(box.w, box.h) * 0.025;
+      // a dim, still copy of the photo behind the letters, so you can see the whole car
+      var back = el("image", { href: PHOTOS[wi], x: bx, y: by, width: box.w, height: box.h, preserveAspectRatio: "xMidYMid slice", opacity: 0.3 });
+      svg.insertBefore(back, glow);
 
       // the photo is drawn bigger than the word so it can drive past behind the letters
       var nw = imgs[wi].naturalWidth, nh = imgs[wi].naturalHeight;
-      var scale = Math.max(box.w / nw, box.h / nh) * 1.35;
+      var scale = Math.max(box.w / nw, box.h / nh) * 1.2;
       var iw = nw * scale, ih = nh * scale;
       var baseX = bx + (box.w - iw) / 2, baseY = by + (box.h - ih) / 2;
 
@@ -137,20 +140,20 @@
   var V12 = [1, 12, 5, 8, 3, 10, 6, 7, 2, 11, 4, 9];
   function draw(now) {
     var t = now / 1000;
-    if (!reduce && now - lastInput > 3000) {                    // idle: tick over, rev now and then
-      var burst = Math.pow(Math.max(0, Math.sin(t * 0.4)), 10) * 0.65;
-      target = 0.2 + 0.08 * Math.sin(t * 1.3) + burst;
+    if (!reduce && now - lastInput > 1200) {                    // not touched: the engine just idles, calm and steady
+      target = 0.09 + 0.012 * Math.sin(t * 1.3);
     }
-    throttle += (target - throttle) * 0.06;
+    throttle += (target - throttle) * 0.08;
     var rev = reduce ? 0 : throttle;
-    var speed = 0.4 + rev * 3.2;                                // how fast the road goes by
+    var speed = 0.1 + rev * 3.4;                                // how fast the road goes by
     var freq = 5 + rev * 32;                                    // engine vibration
     var n = letters.length;
 
     letters.forEach(function (L) {
       var drive = t * speed;
-      L.image.setAttribute("x", L.baseX + Math.sin(drive + L.phase) * L.ampX);
-      L.image.setAttribute("y", L.baseY + Math.cos(drive * 0.7 + L.phase) * L.ampY);
+      var amp = 0.15 + 0.85 * Math.min(1, rev * 1.6);              // the photos hardly move at idle
+      L.image.setAttribute("x", L.baseX + Math.sin(drive + L.phase) * L.ampX * amp);
+      L.image.setAttribute("y", L.baseY + Math.cos(drive * 0.7 + L.phase) * L.ampY * amp);
 
       var shake = rev * rev * Math.min(innerWidth, innerHeight) * 0.012;
       var dx = Math.sin(t * freq + L.idx * 1.7) * shake + (Math.random() - 0.5) * shake * 0.6;
