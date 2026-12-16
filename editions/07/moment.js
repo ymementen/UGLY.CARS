@@ -15,25 +15,33 @@
   }
   function phaseFor(h) { var p = PHASES[PHASES.length - 1]; for (var i = 0; i < PHASES.length; i++) if (h >= PHASES[i][0]) p = PHASES[i]; if (h < 5) p = PHASES[3]; return p; }
 
-  var cache = {}, cur = '', img = document.getElementById('photo');
+  // photos where the CAR is the subject (curated Commons categories), not random parking lots
+  var CATS = ['Category:Featured pictures of automobiles', 'Category:Colorful photographs of automobiles', 'Category:Side views of automobiles'];
+  var cache = null, cur = '', img = document.getElementById('photo');
 
-  function load(term) {
-    if (cache[term]) return cache[term];
-    var u = API + '?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=40&gsrsearch=' + encodeURIComponent(term + ' filetype:bitmap') +
-      '&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=1200';
-    cache[term] = fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+  function loadCat(cat) {
+    var u = API + '?action=query&format=json&origin=*&generator=categorymembers&gcmtype=file&gcmlimit=200&gcmtitle=' + encodeURIComponent(cat) +
+      '&prop=imageinfo&iiprop=url|extmetadata|size|mime&iiurlwidth=1200';
+    return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
       var pages = j.query && j.query.pages ? Object.keys(j.query.pages).map(function (k) { return j.query.pages[k]; }) : [];
-      pages.sort(function (a, b) { return a.index - b.index; });
-      var list = pages.map(function (p) {
-        var ii = p.imageinfo && p.imageinfo[0]; if (!ii || !ii.thumburl || ii.width < ii.height * 0.9) return null;
+      return pages.map(function (p) {
+        var ii = p.imageinfo && p.imageinfo[0]; if (!ii || !ii.thumburl || ii.mime.indexOf('image/') !== 0 || ii.width < ii.height * 1.1) return null;
         var m = ii.extmetadata || {};
         function val(k) { return m[k] && m[k].value ? m[k].value.replace(/<[^>]*>/g, '') : ''; }
-        return { src: ii.thumburl, page: ii.descriptionurl, artist: val('Artist') || 'unknown', lic: val('LicenseShortName') || 'free licence', title: p.title.replace(/^File:/, '').replace(/\.[a-z]+$/i, '') };
+        return { id: p.pageid, src: ii.thumburl, page: ii.descriptionurl, artist: val('Artist') || 'unknown', lic: val('LicenseShortName') || 'free licence', title: p.title.replace(/^File:/, '').replace(/\.[a-z]+$/i, '') };
       }).filter(Boolean);
-      if (!list.length) throw 0;
-      return list;
-    }).catch(function () { setTimeout(function () { delete cache[term]; }, 60000); return null; });
-    return cache[term];
+    }).catch(function () { return []; });
+  }
+  function load() {
+    if (cache) return cache;
+    cache = Promise.all(CATS.map(loadCat)).then(function (lists) {
+      var seen = {}, all = [];
+      lists.forEach(function (l) { l.forEach(function (x) { if (!seen[x.id]) { seen[x.id] = 1; all.push(x); } }); });
+      if (!all.length) throw 0;
+      all.sort(function (a, b) { return ((a.id * 2654435761) % 1000003) - ((b.id * 2654435761) % 1000003); });  // fixed pseudo-random order
+      return all;
+    }).catch(function () { setTimeout(function () { cache = null; }, 60000); return null; });
+    return cache;
   }
 
   function show(item, key) {
@@ -62,9 +70,9 @@
     var left = 300 - ((d.getMinutes() % 5) * 60 + d.getSeconds());
     document.getElementById('count').textContent = Math.floor(left / 60) + ':' + pad(left % 60);
     var day = Math.floor(d.getTime() / 86400000);
-    load(ph[3]).then(function (list) {
+    load().then(function (list) {
       var key = ph[1] + '|' + slot;
-      if (list) show(list[(slot + day * 7) % list.length], key);
+      if (list) show(list[(slot + day * 97) % list.length], key);
       else { img.classList.remove('in'); document.getElementById('credit').textContent = 'No car photo reachable right now. Trying again in a minute.'; cur = ''; }
     });
   }
