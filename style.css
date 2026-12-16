@@ -48,37 +48,21 @@ body.poster {
 .poster main:not(.ready) .seg { display: block; }
 .poster .row.foot { width: auto; white-space: normal; line-height: 1.2; letter-spacing: 0.04em; }  
 
-/* ---------- Overview page ---------- */
+/* ---------- Overview page: raw, stretched, fills the whole screen ---------- */
 
-body.overview { padding: var(--pad); }
-
-.overview h1 {
-  font-size: 22vw;
-  line-height: 0.88;
-  letter-spacing: -0.01em;
-}
-
-.overview .tag {
-  font-size: 5vw;
-  margin: 3vmin 0 6vmin;
-}
-
-.overview ol { list-style: none; }
-
-.overview li {
-  font-size: clamp(2rem, 9vw, 7rem);
-  line-height: 1;
-  border-top: 0.4vmin solid var(--green);
-  padding: 1.2vmin 0;
-}
-
-.overview li span.n { color: var(--pink); margin-right: 0.4em; }
-.overview li.locked { opacity: 0.35; }
-
-.overview footer {
-  margin-top: 6vmin;
-  font-size: clamp(1rem, 3vw, 2rem);
-}
+html:has(body.overview) { overflow: hidden; }
+body.overview { padding: var(--pad); height: 100vh; height: 100dvh; overflow: hidden; }
+#home { display: block; }
+#home h1, #home p, #home footer { margin: 0; font-weight: 400; }
+#home ol { list-style: none; margin: 0; padding: 0; }
+#home li { border-top: 3px solid var(--green); }
+#home li a { display: block; }
+#home .t { display: block; overflow: hidden; white-space: nowrap; line-height: 1; }
+#home .in { display: inline-block; transform-origin: 0 0; line-height: 1; font-size: 10vw; }
+#home .tag { color: var(--pink); margin-bottom: 6px; }
+#home footer { margin-top: 6px; }
+#home .n { color: var(--pink); }
+#home h1 .t:nth-child(2) { color: var(--pink); }
 
 /* ---------- Edition 01: the headlights ---------- */
 
