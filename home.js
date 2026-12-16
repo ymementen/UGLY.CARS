@@ -15,6 +15,10 @@
   var lastScroll = 0, lastY = 0, pending = 0, KEY = "ugly-home-y";
   var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var cur = { hero: 1, list: 1 }, tgt = { hero: 1, list: 1 }, running = false;
+  // on phones the stretching is handed to the browser as a scroll-linked animation: it runs on the graphics side,
+  // in step with the finger, with no script involved while you scroll. Older browsers fall back to script.
+  var useCSS = false;
+  function cssCapable() { return innerWidth < 700 && !still && !/nocss/.test(location.search) && window.CSS && CSS.supports && CSS.supports("animation-timeline", "scroll()"); }
   function pad() { return parseFloat(getComputedStyle(document.body).paddingTop) || 0; }
 
   // ---------- where the spot is kept (three places, in case one is blocked on a phone) ----------
@@ -35,6 +39,7 @@
   function fit(force) {
     if (force !== true && Date.now() - lastScroll < 300) { setTimeout(fit, 320); return; }
     var y = pending || scrollY, availW = innerWidth - 2 * pad(), availH = innerHeight - 2 * pad();
+    hero.concat(menu).forEach(function (u) { u.el.style.animation = "none"; });   // measure without the scroll animation
     units = []; hero = []; menu = [];
     Array.prototype.forEach.call(main.querySelectorAll("section"), function (sec, si) {
       var us = Array.prototype.slice.call(sec.querySelectorAll("h1 .t, .menu > .rowline, .menu li"));
@@ -59,8 +64,31 @@
     });
     main.classList.add("ready");
     setDoc(); targets(y); cur.hero = tgt.hero; cur.list = tgt.list; paint();
+    useCSS = cssCapable(); if (useCSS) buildTimeline(); else dropTimeline();
     if (Math.abs(scrollY - y) > 1) scrollTo(0, y);
     applyPending();
+  }
+
+  // keyframes for every row, sampled along the whole scroll range (the stretch is piecewise linear, so 80 samples are exact enough)
+  var tag = null;
+  function buildTimeline() {
+    if (tag && tag.parentNode) tag.parentNode.removeChild(tag);
+    var all = hero.concat(menu), ymax = Math.max(1, parseFloat(main.style.height) + 2 * pad() - innerHeight), N = 80, css = "", i, k;
+    var frames = all.map(function () { return ""; });
+    for (k = 0; k <= N; k++) {
+      var f = factors(ymax * k / N), L = layout(f.hero, f.list), pc = (k / N * 100).toFixed(3) + "%";
+      for (i = 0; i < all.length; i++) frames[i] += pc + "{transform:translate3d(0," + L.pos[i].toFixed(2) + "px,0) scale(1," + (all[i].hero ? f.hero : f.list).toFixed(4) + ")}";
+    }
+    for (i = 0; i < all.length; i++) css += "@keyframes ugly-u" + i + "{" + frames[i] + "}";
+    tag = document.createElement("style"); tag.textContent = css; document.head.appendChild(tag);
+    all.forEach(function (u, j) {
+      u.el.style.animation = "ugly-u" + j + " 1s linear both";
+      u.el.style.setProperty("animation-timeline", "scroll(root block)");
+    });
+  }
+  function dropTimeline() {
+    if (tag && tag.parentNode) tag.parentNode.removeChild(tag); tag = null;
+    hero.concat(menu).forEach(function (u) { u.el.style.animation = "none"; });
   }
 
   // ---------- layout: pure arithmetic, no reading from the page ----------
@@ -110,7 +138,7 @@
     paint();
     if (moving) requestAnimationFrame(loop); else running = false;
   }
-  function react() { targets(); if (!running) { running = true; requestAnimationFrame(loop); } }
+  function react() { if (useCSS) return; targets(); if (!running) { running = true; requestAnimationFrame(loop); } }
 
   // ---------- coming back: the saved spot is put back (and again if the browser throws us up) until you touch the screen ----------
   ["touchstart", "wheel", "keydown", "mousedown"].forEach(function (n) { addEventListener(n, function () { pending = 0; }, { passive: true }); });
@@ -149,7 +177,7 @@
       var nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || {}, st = "?", hs = "?";
       try { st = sessionStorage.getItem(KEY); } catch (x) { st = "ERR"; }
       try { hs = history.state && history.state.y; } catch (x) { hs = "ERR"; }
-      box.textContent = "home.js v24\ny=" + Math.round(scrollY) + " pending=" + Math.round(pending) + "\nstorage=" + st + " state=" + hs + "\nname=" + (window.name || "").slice(0, 40) + "\nnav=" + nav.type + " hist=" + history.length + "\n" + seen;
+      box.textContent = "home.js v25 "+(useCSS?"css":"js")+"\ny=" + Math.round(scrollY) + " pending=" + Math.round(pending) + "\nstorage=" + st + " state=" + hs + "\nname=" + (window.name || "").slice(0, 40) + "\nnav=" + nav.type + " hist=" + history.length + "\n" + seen;
     }, 300);
   }
   var lastW = innerWidth;
