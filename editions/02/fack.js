@@ -86,12 +86,18 @@
       return { boxes: boxes, row: row, score: usedW * usedH, usedW: usedW, usedH: usedH };
     }
     var a = arrange(true), b = arrange(false), pick = a.score >= b.score ? a : b;
+    // tall phone screen: every word becomes one wide row of letters, rows stacked, so the letters fill the screen
+    var tall = H > W * 1.15;
+    if (tall) {
+      var bw = W * 0.94, bh = (H * 0.94 - gap * (ratios.length - 1)) / ratios.length;
+      pick = { row: false, boxes: ratios.map(function () { return { w: bw, h: bh }; }), usedW: bw, usedH: bh * ratios.length + gap * (ratios.length - 1) };
+    }
 
     var x = (W - pick.usedW) / 2, y = (H - pick.usedH) / 2;
     var idx = 0;
     words.forEach(function (word, wi) {
       var box = pick.boxes[wi], bx = pick.row ? x : (W - box.w) / 2, by = pick.row ? (H - box.h) / 2 : y;
-      var stack = imgs[wi].naturalWidth < imgs[wi].naturalHeight;
+      var stack = !tall && imgs[wi].naturalWidth < imgs[wi].naturalHeight;
       var n = word.length, g = Math.min(box.w, box.h) * 0.025;
 
       // the photo is drawn bigger than the word so it can drive past behind the letters
