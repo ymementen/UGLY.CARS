@@ -62,61 +62,6 @@ body.overview { padding: var(--pad); }
 #home .t { display: block; overflow: hidden; white-space: nowrap; line-height: 1; }
 #home .in { display: inline-block; transform-origin: 0 0; line-height: 1; font-size: 10vw; }
 #home h1 .in { line-height: .9; }
-#home .menu .in { line-height: 1; }
-#home .hero { overflow: hidden; }
-#home .in { transform-origin: 50% 50%; }
-#home .t { overflow: visible; }
-#home .menu .t { overflow: visible; }
-/* tagline and footer: loud inverted bars, clearly not part of the list */
-#home .bar { background: var(--pink); color: #000; }
-#home .foot .bar { background: var(--green); }
-#home .bar .in { letter-spacing: .02em; }
-#home .tag { margin-top: 14px; }
-#home .foot { margin-top: 22vh; padding-bottom: 10vh; }
-#home .menu { padding: 0; overflow: hidden; }
-html:has(body.overview), body.overview { overflow-x: hidden; }
-
-/* ---------- Edition 01: text only, exactly one screen ---------- */
-
-body.poster {
-  height: 100vh;
-  height: 100dvh;
-  overflow: hidden;            /* never scrolls */
-}
-
-.poster main {
-  height: 100%;
-  padding: var(--pad);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.poster .row {
-  display: block;
-  width: max-content;          /* so the script can measure the real text width */
-  white-space: nowrap;
-  line-height: 0.95;
-  font-size: 10vw;             /* fallback before the script runs */
-}
-
-.poster main:not(.ready) .seg { display: block; }
-.poster .row.foot { width: auto; white-space: normal; line-height: 1.2; letter-spacing: 0.04em; }  
-
-/* ---------- Overview page: raw, stretched, fills the whole screen ---------- */
-
-body.overview { padding: var(--pad); }
-#home section { display: block; }
-#home section + section { margin-top: calc(var(--pad) * 2); }
-#home { scroll-snap-type: none; }
-#home { display: block; }
-#home h1, #home p, #home footer { margin: 0; font-weight: 400; }
-#home ol { list-style: none; margin: 0; padding: 0; }
-#home li { border-top: 3px solid var(--green); }
-#home li a { display: block; }
-#home .t { display: block; overflow: hidden; white-space: nowrap; line-height: 1; }
-#home .in { display: inline-block; transform-origin: 0 0; line-height: 1; font-size: 10vw; }
-#home h1 .in { line-height: .9; }
 #home h1 .t { overflow: visible; }
 #home .tag { color: var(--pink); margin-top: 14px; }
 #home .small .in { letter-spacing: .12em; }
