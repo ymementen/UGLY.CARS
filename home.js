@@ -39,7 +39,7 @@
     var vh = innerHeight, y = scrollY, menu = main.querySelector(".menu");
     var span = Math.max(vh, menu.offsetHeight);
     var q = Math.min(1, Math.max(0, (y + vh - menu.offsetTop) / span));
-    tgt.hero = still ? 1 : 1 + (innerWidth < 700 ? 0.45 : 1.0) * Math.min(3, Math.max(0, y / vh));
+    tgt.hero = still ? 1 : 1 + (innerWidth < 700 ? 0.45 : 0.6) * Math.min(3, Math.max(0, y / vh));
     tgt.list = still ? 1 : 1 + (innerWidth < 700 ? 0.12 : 0.7) * q;
   }
   function paint() {
