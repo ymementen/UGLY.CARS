@@ -1,5 +1,5 @@
-// Overview: every line is stretched to the full width, and all lines together
-// are stretched (same factor everywhere) until they fill the whole height. Raw on purpose.
+// Overview: screen 1 = UGLY CARS stretched over the whole screen. Scroll down for screen 2:
+// the list of editions, also stretched to fill exactly one screen. Raw on purpose.
 (function () {
   var main = document.getElementById("home");
   var ts = Array.prototype.slice.call(main.querySelectorAll(".t"));
@@ -8,25 +8,25 @@
     while (t.firstChild) inner.appendChild(t.firstChild);
     t.appendChild(inner);
   });
-  function fit() {
+  function fitSection(sec) {
     var cs = getComputedStyle(document.body), pad = parseFloat(cs.paddingTop);
     var availW = innerWidth - 2 * pad, availH = innerHeight - 2 * pad;
-    main.style.height = availH + "px";
-    var natural = [], sum = 0;
-    ts.forEach(function (t) {
+    sec.style.height = availH + "px";
+    var rows = Array.prototype.slice.call(sec.querySelectorAll(".t")), natural = [], sum = 0;
+    rows.forEach(function (t) {
       var inn = t.firstChild; t.style.height = "auto"; inn.style.transform = "none"; inn.style.fontSize = "100px";
-      var w = inn.getBoundingClientRect().width, h = inn.getBoundingClientRect().height;
-      var fs = 100 * availW / w; natural.push({ fs: fs, h: h * fs / 100 }); sum += h * fs / 100;
+      var r = inn.getBoundingClientRect(), fs = 100 * availW / r.width;
+      natural.push({ fs: fs, h: r.height * fs / 100 }); sum += r.height * fs / 100;
     });
-    // borders and gaps between rows take room too
-    var fixed = main.querySelectorAll("li").length * 3 + 12;
+    var fixed = sec.querySelectorAll("li").length * 3 + (sec.querySelector("li") ? 12 : 0);
     var sy = (availH - fixed) / sum;
-    ts.forEach(function (t, i) {
+    rows.forEach(function (t, i) {
       var inn = t.firstChild, n = natural[i];
-      inn.style.fontSize = n.fs + "px";
-      inn.style.transform = "scale(1," + sy + ")";
-      t.style.height = n.h * sy + "px";
+      inn.style.fontSize = n.fs + "px"; inn.style.transform = "scale(1," + sy + ")"; t.style.height = n.h * sy + "px";
     });
+  }
+  function fit() {
+    Array.prototype.forEach.call(main.querySelectorAll("section"), fitSection);
     main.classList.add("ready");
   }
   fit();

@@ -50,8 +50,10 @@ body.poster {
 
 /* ---------- Overview page: raw, stretched, fills the whole screen ---------- */
 
-html:has(body.overview) { overflow: hidden; }
-body.overview { padding: var(--pad); height: 100vh; height: 100dvh; overflow: hidden; }
+body.overview { padding: var(--pad); }
+#home section { display: block; }
+#home section + section { margin-top: calc(var(--pad) * 2); }
+#home { scroll-snap-type: none; }
 #home { display: block; }
 #home h1, #home p, #home footer { margin: 0; font-weight: 400; }
 #home ol { list-style: none; margin: 0; padding: 0; }
