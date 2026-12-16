@@ -7,8 +7,8 @@
 //   - the outlines use the colours of the site: neon green, and pink at full throttle
 // MOVEMENT:
 //   - the photos drive past behind the letters (every letter is a window)
-//   - the pointer is the throttle: move up to rev. Letters shake, light up, and fire in V12 order
-//   - leave it alone and the engine idles, with a rev now and then
+//   - the gas pedal (bottom right, or the space bar) is the throttle: hold it to rev. Letters shake, light up, and fire in V12 order
+//   - a synthesized V12 follows the revs. leave the pedal alone and the engine idles
 (function () {
   var PHOTOS = ["../../assets/cars/merc-1.jpg", "../../assets/cars/merc-2.jpg"];
   var PLATE = "FACK OFF";
@@ -57,8 +57,8 @@
 
   // ---------- state ----------
   var imgs = [], pal = null, letters = [], svg = null, glow = null;
-  var driveAcc = 0, lastNow = 0, pressed = false, touchY = 0.5;
-  var throttle = 0.2, target = 0.2, lastInput = -1e9;
+  var driveAcc = 0, lastNow = 0;
+  var throttle = 0.2, target = 0.2, pedal = 0, pedalDown = false, pedalEl = document.getElementById("pedal");
 
   function build() {
     var footH = readout.offsetHeight;
@@ -141,17 +141,15 @@
   function draw(now) {
     var t = now / 1000;
     var dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 0.016; lastNow = now;
-    // you are the throttle: finger down = revving (higher on the screen = harder), finger up = idle again
-    var phone = isTall;
-    if (phone) {
-      var held = pressed || now - lastInput < 400;
-      target = reduce ? 0.09 : held ? Math.max(0.3, Math.min(1, 1 - touchY)) : 0.09 + 0.012 * Math.sin(t * 1.3);
-      throttle += (target - throttle) * (target > throttle ? 0.2 : 0.12);
-    } else {
-      // laptop: the engine idles calmly (car stays readable); the mouse height is the throttle while you move it
-      var moving = now - lastInput < 900;
-      target = reduce ? 0.09 : moving ? Math.max(0.05, Math.min(1, 1 - touchY)) : 0.09 + 0.012 * Math.sin(t * 1.3);
-      throttle += (target - throttle) * (target > throttle ? 0.2 : 0.1);
+    // you are the throttle: hold the pedal and it goes down slowly like a real one, let go and it comes back up
+    if (pedalDown) pedal = Math.min(1, pedal + dt * 1.8); else pedal = Math.max(0, pedal - dt * 3);
+    target = reduce ? 0.09 : 0.09 + 0.012 * Math.sin(t * 1.3) + pedal * 0.91;
+    throttle += (target - throttle) * (target > throttle ? 0.2 : 0.12);
+    updateAudio(throttle, pedal);
+    if (pedalEl) {
+      pedalEl.style.transform = "perspective(420px) rotateX(" + (pedal * 30).toFixed(1) + "deg)";
+      pedalEl.style.borderColor = mix(GREEN, PINK, pedal);
+      pedalEl.style.boxShadow = "0 0 " + (pedal * 28).toFixed(0) + "px " + mix(GREEN, PINK, pedal);
     }
     var rev = reduce ? 0 : throttle;
     var speed = 0.1 + rev * 3.4;
@@ -194,14 +192,81 @@
     });
   }
 
-  function aim(e) {
-    touchY = e.clientY / innerHeight;
-    lastInput = performance.now();
+  // ---------- sound: a V12 made of oscillators, driven by the same throttle as the letters ----------
+  var audio = null, soundOn = true, lastPedal = 0, sndEl = document.getElementById("snd");
+  function startAudio() {
+    if (audio) { if (audio.ctx.state === "suspended") audio.ctx.resume(); return; }
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    var ctx = new AC(), A = { ctx: ctx };
+    A.master = ctx.createGain(); A.master.gain.value = soundOn ? 0.9 : 0;
+    var comp = ctx.createDynamicsCompressor(); A.master.connect(comp); comp.connect(ctx.destination);
+    function osc(type) { var o = ctx.createOscillator(); o.type = type; o.start(); return o; }
+    A.o1 = osc("sawtooth"); A.o2 = osc("square"); A.o3 = osc("sawtooth");
+    var mixer = ctx.createGain(); mixer.gain.value = 0.35;
+    var g2 = ctx.createGain(); g2.gain.value = 0.6;
+    A.o1.connect(mixer); A.o2.connect(g2); g2.connect(mixer); A.o3.connect(mixer);
+    var shaper = ctx.createWaveShaper(), curve = new Float32Array(1024);
+    for (var i = 0; i < 1024; i++) { var x = i / 512 - 1; curve[i] = Math.tanh(x * 6); }
+    shaper.curve = curve;
+    A.lp = ctx.createBiquadFilter(); A.lp.type = "lowpass"; A.lp.Q.value = 3;
+    A.eng = ctx.createGain(); A.eng.gain.value = 0.2;
+    mixer.connect(shaper); shaper.connect(A.lp); A.lp.connect(A.eng); A.eng.connect(A.master);
+    // the idle is lumpy: a slow tremolo that smooths out when you rev
+    A.lfo = osc("sine"); A.lfoDepth = ctx.createGain(); A.lfo.connect(A.lfoDepth); A.lfoDepth.connect(A.eng.gain);
+    // turbo whistle
+    A.turbo = osc("sine"); A.turboGain = ctx.createGain(); A.turboGain.gain.value = 0; A.turbo.connect(A.turboGain); A.turboGain.connect(A.master);
+    // noise for the blow-off valve
+    var len = ctx.sampleRate, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (var k = 0; k < len; k++) d[k] = Math.random() * 2 - 1;
+    A.noise = buf;
+    audio = A;
+    if (ctx.state === "suspended") ctx.resume();
   }
-  addEventListener("pointerdown", function (e) { pressed = true; aim(e); });
-  addEventListener("pointermove", function (e) { if (pressed || e.pointerType === "mouse") aim(e); });
-  addEventListener("pointerup", function () { pressed = false; });
-  addEventListener("pointercancel", function () { pressed = false; });
+  function blowoff() {
+    if (!audio || !soundOn) return;
+    var c = audio.ctx, n = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain(), now = c.currentTime;
+    n.buffer = audio.noise; bp.type = "bandpass"; bp.frequency.value = 2600; bp.Q.value = 0.9;
+    g.gain.setValueAtTime(0.45, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+    n.connect(bp); bp.connect(g); g.connect(audio.master); n.start(now); n.stop(now + 0.5);
+  }
+  function updateAudio(rev, p) {
+    if (p < lastPedal - 0.02 && lastPedal > 0.7 && p < 0.7) blowoff();   // lift off after a hard rev: pssh
+    lastPedal = p;
+    if (!audio) return;
+    var c = audio.ctx, now = c.currentTime, f = 34 + rev * 125;
+    audio.o1.frequency.setTargetAtTime(f, now, 0.05);
+    audio.o2.frequency.setTargetAtTime(f * 0.5, now, 0.05);
+    audio.o3.frequency.setTargetAtTime(f * 1.007, now, 0.05);
+    audio.lp.frequency.setTargetAtTime(260 + rev * rev * 3200 + rev * 500, now, 0.05);
+    audio.eng.gain.setTargetAtTime(0.16 + rev * 0.4, now, 0.06);
+    audio.lfo.frequency.setTargetAtTime(7 + rev * 14, now, 0.1);
+    audio.lfoDepth.gain.setTargetAtTime(0.07 * (1 - rev), now, 0.1);
+    audio.turbo.frequency.setTargetAtTime(1300 + rev * 3600, now, 0.08);
+    audio.turboGain.gain.setTargetAtTime(Math.max(0, rev - 0.45) * 0.07, now, 0.08);
+  }
+  function setSound(on) {
+    soundOn = on;
+    if (sndEl) sndEl.textContent = on ? "Sound on" : "Sound off";
+    if (on) startAudio();
+    if (audio) audio.master.gain.setTargetAtTime(on ? 0.9 : 0, audio.ctx.currentTime, 0.05);
+  }
+  if (sndEl) sndEl.addEventListener("click", function () { setSound(!soundOn); });
+
+  // ---------- the pedal: hold it (finger, mouse, or the space bar / arrow up) ----------
+  function press() { pedalDown = true; startAudio(); }
+  function release() { pedalDown = false; }
+  if (pedalEl) {
+    pedalEl.addEventListener("pointerdown", function (e) { e.preventDefault(); try { pedalEl.setPointerCapture(e.pointerId); } catch (x) {} press(); });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (n) { pedalEl.addEventListener(n, release); });
+    pedalEl.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  }
+  addEventListener("keydown", function (e) { if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); if (!e.repeat) press(); } });
+  addEventListener("keyup", function (e) { if (e.code === "Space" || e.code === "ArrowUp") release(); });
+  addEventListener("blur", release);
+  document.addEventListener("visibilitychange", function () {
+    if (!audio) return;
+    if (document.hidden) { release(); audio.ctx.suspend(); } else if (soundOn) audio.ctx.resume();
+  });
 
   Promise.all(PHOTOS.map(load)).then(function (loaded) {
     imgs = loaded;
