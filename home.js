@@ -35,11 +35,28 @@
     rows.forEach(function (t, i) {
       var inn = t.firstChild, n = natural[i];
       inn.style.fontSize = n.fs + "px"; inn.style.transform = "scale(1," + sy + ")"; t.style.height = n.h * sy + "px";
+      live.push({ t: t, inn: inn, h: n.h, sy: sy, hero: !!sec.querySelector("h1"), sec: sec });
     });
   }
+  // scrolling stretches the letters: the title a lot, the list a little. Row heights grow with the
+  // letters, so rows push each other down and nothing ever overlaps.
+  var live = [], busy = false, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function react() {
+    busy = false;
+    var vh = innerHeight, y = scrollY, menu = main.querySelector(".menu");
+    var q = Math.min(1, Math.max(0, (y + vh - menu.offsetTop) / vh));
+    live.forEach(function (o) {
+      var f = 1;
+      if (!still) f = o.hero ? 1 + 2.6 * Math.min(1, Math.max(0, y / vh)) : 1 + 0.3 * q;
+      o.inn.style.transform = "scale(1," + (o.sy * f) + ")";
+      o.t.style.height = o.h * o.sy * f + "px";
+    });
+  }
+  addEventListener("scroll", function () { if (!busy) { busy = true; requestAnimationFrame(react); } }, { passive: true });
   function fit() {
+    live = [];
     Array.prototype.forEach.call(main.querySelectorAll("section"), fitSection);
-    main.classList.add("ready");
+    main.classList.add("ready"); react();
   }
   fit();
   addEventListener("resize", fit); addEventListener("orientationchange", fit);
